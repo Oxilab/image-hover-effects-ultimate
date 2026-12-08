@@ -126,6 +126,9 @@ class Support_Reviews {
     }
 
     public function ajax_action() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( '', '', 403 );
+        }
         $wpnonce = isset( $_POST['_wpnonce'] ) ? sanitize_key( wp_unslash( $_POST['_wpnonce'] ) ) : '';
         if ( ! wp_verify_nonce( $wpnonce, 'image_hover_ultimate' ) ) :
             return new \WP_REST_Request( __( 'Invalid URL', 'image-hover-effects-ultimate' ), 422 );

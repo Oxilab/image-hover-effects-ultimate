@@ -181,7 +181,7 @@ class PreviewFrame
 
 			// Load saved stylesheet
 			if (! empty($this->dbdata['stylesheet'])) {
-				echo '<style id="ih-saved-styles">' . wp_strip_all_tags($this->dbdata['stylesheet']) . '</style>';
+				echo '<style id="ih-saved-styles">' . \OXI_IMAGE_HOVER_PLUGINS\Page\Public_Render::safe_css( wp_strip_all_tags( $this->dbdata['stylesheet'] ) ) . '</style>';
 			}
 
 
@@ -217,7 +217,7 @@ class PreviewFrame
 							'oxi-image-hover-wrapper-' . $this->layout_id,
 							$button_css
 						);
-						echo '<style id="ih-nested-styles">' . $button_css . '</style>';
+						echo '<style id="ih-nested-styles">' . \OXI_IMAGE_HOVER_PLUGINS\Page\Public_Render::safe_css( $button_css ) . '</style>';
 					}
 				}
 			}

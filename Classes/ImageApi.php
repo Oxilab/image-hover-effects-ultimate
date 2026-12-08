@@ -297,6 +297,62 @@ class ImageApi
 		return false !== strpos( $css, '<' );
 	}
 
+	/**
+	 * The editor or render class of a style name such as "general-6", or an empty string.
+	 *
+	 * A style name reaches this from a request, a JSON file or the database. Only the plugin's own
+	 * "<type>-<number>" names are accepted, and only when the class exists, so a bad name never
+	 * builds a class name or ends the request with a fatal error.
+	 *
+	 * @since 9.12.4
+	 *
+	 * @param string $style_name The style name, for example "general-6".
+	 * @param string $kind       "Admin" (editor and CSS build) or "Render" (front end).
+	 * @return string The class name with a leading backslash, or "".
+	 */
+	public function module_class( $style_name, $kind = 'Admin' ) {
+		if ( ! is_string( $style_name ) || ! preg_match( '/^([A-Za-z]+)-([0-9]+)$/', $style_name, $m ) ) {
+			return '';
+		}
+		$class = '\\OXI_IMAGE_HOVER_PLUGINS\\Modules\\' . ucfirst( strtolower( $m[1] ) ) . '\\' . ( 'Render' === $kind ? 'Render' : 'Admin' ) . '\\Effects' . $m[2];
+		return class_exists( $class ) ? $class : '';
+	}
+
+	/**
+	 * A style name as plain text: no tags, one line.
+	 *
+	 * @since 9.12.4
+	 *
+	 * @param mixed $name The posted name.
+	 * @return string
+	 */
+	public function clean_name( $name ) {
+		return is_scalar( $name ) ? sanitize_text_field( wp_strip_all_tags( (string) $name ) ) : '';
+	}
+
+	/**
+	 * Sanitize rawdata that comes from an uploaded JSON file the same way an editor save is sanitized.
+	 *
+	 * Rows that decode (also the old slashed form) get wp_kses_post() on every key and value and are
+	 * stored as clean JSON; a row nothing can decode is stored as it is, the render skips those.
+	 *
+	 * @since 9.12.4
+	 *
+	 * @param mixed $rawdata The file's rawdata value.
+	 * @return string
+	 */
+	public function sanitize_import_rawdata( $rawdata ) {
+		if ( ! is_string( $rawdata ) ) {
+			return '';
+		}
+		$decoded = $this->decode_rawdata( $rawdata, true );
+		if ( ! is_array( $decoded ) ) {
+			return $rawdata;
+		}
+		$encoded = wp_json_encode( $this->kses_json_array( $decoded ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		return false === $encoded ? $rawdata : $encoded;
+	}
+
 	public function update_image_hover_plugin()
 	{
 
@@ -335,6 +391,10 @@ class ImageApi
 
 		$rawdata = $this->validate_post();
 
+		if ( '' === $this->module_class( $rawdata ) ) {
+			return;
+		}
+
 		if ((int) $this->styleid) {
 			$wpdb->query(
 				$wpdb->prepare(
@@ -358,7 +418,7 @@ class ImageApi
 		global $wpdb;
 
 		$settings = $this->validate_post();
-		$name     = $settings['addonsstylename'];
+		$name     = $this->clean_name( isset( $settings['addonsstylename'] ) ? $settings['addonsstylename'] : '' );
 		$id       = (int) $settings['addonsstylenameid'];
 
 		if ($id) {
@@ -550,8 +610,12 @@ class ImageApi
 			$style = $file_data['style'];
 			$child = $file_data['child'];
 			if (! empty($user_input['name'])) :
-				$style['name'] = $user_input['name'];
+				$style['name'] = $this->clean_name( $user_input['name'] );
 			endif;
+			$CLASS = $this->module_class( isset( $style['style_name'] ) ? $style['style_name'] : '' );
+			if ( '' === $CLASS ) {
+				return;
+			}
 
 			// Ensure rawdata is unslashed before insertion to match safe JSON format
 			$style['rawdata'] = is_string($style['rawdata']) ? stripslashes($style['rawdata']) : $style['rawdata'];
@@ -562,7 +626,6 @@ class ImageApi
 				$raw = json_decode($style['rawdata'], true); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 				$raw['image-hover-style-id'] = $redirect_id;
 				$s = explode('-', $style['style_name']);
-				$CLASS = 'OXI_IMAGE_HOVER_PLUGINS\Modules\\' . ucfirst($s[0]) . '\Admin\Effects' . $s[1];
 				$C = new $CLASS('admin');
 				$f = $C->template_css_render($raw);
 				foreach ($child as $value) {
@@ -613,12 +676,16 @@ class ImageApi
 
 		global $wpdb;
 
-		$newName = $this->validate_post();
+		$newName = $this->clean_name( $this->validate_post() );
 
 		$styleid = $this->styleid;
 
 		$style = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . esc_sql($this->parent_table) . ' WHERE id = %d', $styleid), ARRAY_A);
 		$child = $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . esc_sql($this->child_table) . ' WHERE styleid = %d ORDER by id ASC', $styleid), ARRAY_A);
+		$CLASS = is_array( $style ) ? $this->module_class( $style['style_name'] ) : '';
+		if ( '' === $CLASS ) {
+			return;
+		}
 
 		$wpdb->query($wpdb->prepare('INSERT INTO ' . esc_sql($this->parent_table) . ' (name, style_name, rawdata) VALUES ( %s, %s, %s)', [$newName, $style['style_name'], $style['rawdata']]));
 		$redirect_id = $wpdb->insert_id;
@@ -626,7 +693,6 @@ class ImageApi
 			$raw = json_decode($style['rawdata'], true); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			$raw['image-hover-style-id'] = $redirect_id;
 			$s = explode('-', $style['style_name']);
-			$CLASS = 'OXI_IMAGE_HOVER_PLUGINS\Modules\\' . ucfirst($s[0]) . '\Admin\Effects' . $s[1];
 			$C = new $CLASS('admin');
 			$f = $C->template_css_render($raw);
 			foreach ($child as $value) {
@@ -647,26 +713,34 @@ class ImageApi
 
 		global $wpdb;
 
-		$style = $params['style'];
-		$child = $params['child'];
+		$style = isset( $params['style'] ) && is_array( $params['style'] ) ? $params['style'] : [];
+		$child = isset( $params['child'] ) && is_array( $params['child'] ) ? $params['child'] : [];
+		$CLASS = $this->module_class( isset( $style['style_name'] ) ? $style['style_name'] : '' );
+		if ( '' === $CLASS || ! isset( $style['rawdata'] ) || ! is_string( $style['rawdata'] ) ) {
+			return esc_html__( 'This file is not an Image Hover Effects Ultimate export.', 'image-hover-effects-ultimate' );
+		}
+		$style['name'] = $this->clean_name( isset( $style['name'] ) ? $style['name'] : '' );
 		$raw = json_decode($style['rawdata'], true); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		if ( $this->custom_css_is_unsafe( isset( $raw['image-hover-custom-css'] ) ? $raw['image-hover-custom-css'] : null ) ) {
 			return esc_html__( 'Custom CSS cannot contain HTML tags or the less than sign. Remove them and save again.', 'image-hover-effects-ultimate' );
 		}
 
-		// Ensure rawdata is unslashed before insertion
-		$style['rawdata'] = is_string($style['rawdata']) ? stripslashes($style['rawdata']) : $style['rawdata'];
+		// Ensure rawdata is unslashed before insertion, then sanitized like an editor save.
+		$style['rawdata'] = $this->sanitize_import_rawdata( stripslashes( $style['rawdata'] ) );
+		$raw = json_decode( $style['rawdata'], true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 		$wpdb->query($wpdb->prepare('INSERT INTO ' . esc_sql($this->parent_table) . ' (name, style_name, rawdata) VALUES ( %s, %s, %s)', [$style['name'], $style['style_name'], $style['rawdata']]));
 		$redirect_id = $wpdb->insert_id;
 		if ($redirect_id > 0) :
 			$raw['image-hover-style-id'] = $redirect_id;
 			$s = explode('-', $style['style_name']);
-			$CLASS = 'OXI_IMAGE_HOVER_PLUGINS\Modules\\' . ucfirst($s[0]) . '\Admin\Effects' . $s[1];
 			$C = new $CLASS('admin');
 			$f = $C->template_css_render($raw);
 			foreach ($child as $value) {
-				$wpdb->query($wpdb->prepare('INSERT INTO ' . esc_sql($this->child_table) . ' (styleid, rawdata) VALUES (%d,  %s)', [$redirect_id, $value['rawdata']]));
+				if ( ! is_array( $value ) || ! isset( $value['rawdata'] ) ) {
+					continue;
+				}
+				$wpdb->query( $wpdb->prepare( 'INSERT INTO ' . esc_sql( $this->child_table ) . ' (styleid, rawdata) VALUES (%d,  %s)', [ $redirect_id, $this->sanitize_import_rawdata( $value['rawdata'] ) ] ) );
 			}
 			$nonce_url = wp_nonce_url(
 				admin_url("admin.php?page=oxi-image-hover-ultimate&effects=$s[0]&styleid=$redirect_id"),
@@ -734,9 +808,11 @@ class ImageApi
 			),
 			ARRAY_A
 		);
+		$cls = is_array( $style ) ? $this->module_class( $style['style_name'], 'Render' ) : '';
+		if ( '' === $cls ) {
+			return;
+		}
 		$style['rawdata'] = $style['stylesheet'] = $style['font_family'] = '';
-		$name = explode('-', $style['style_name']);
-		$cls = '\OXI_IMAGE_HOVER_PLUGINS\Modules\\' . ucfirst($name[0]) . '\Render\Effects' . $name[1];
 		$CLASS = new $cls();
 		$CLASS->__construct($style, $child, 'admin');
 		return 'success';
@@ -756,22 +832,6 @@ class ImageApi
 		else :
 			return 'Silence is Golden';
 		endif;
-	}
-
-	/**
-	 * Admin Notice Recommended  loader
-	 * @return void
-	 */
-	public function post_notice_dissmiss()
-	{
-		$notice = $this->request['notice'];
-		if ($notice == 'maybe') :
-			$data = strtotime('now');
-			update_option('oxi_image_hover_activation_date', $data);
-		else :
-			update_option('oxi_image_hover_nobug', $notice);
-		endif;
-		return $notice;
 	}
 
 	/**
@@ -801,8 +861,30 @@ class ImageApi
 	 */
 	public function post_image_hover_ultimate_mobile_device_key()
 	{
+		return $this->save_site_setting( 'image_hover_ultimate_mobile_device_key', '', 'normal' );
+	}
+
+	/**
+	 * Save one of the site wide switches on the Settings page.
+	 *
+	 * They change every page of the site (which assets load, how taps work, the wrapper class), so like
+	 * the Danger zone they are for administrators only, whatever "Who can edit" allows. Only the two values
+	 * the switch sends are stored; any other posted value becomes the "on" value.
+	 *
+	 * @since 9.12.4
+	 *
+	 * @param string $option The option name.
+	 * @param string $on     The value stored for on.
+	 * @param string $off    The value stored for off.
+	 * @return string
+	 */
+	public function save_site_setting( $option, $on, $off ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return '<span class="oxi-confirmation-failed"></span>';
+		}
 		$rawdata = $this->validate_post();
-		update_option('image_hover_ultimate_mobile_device_key', $rawdata['value']);
+		$value   = is_array( $rawdata ) && isset( $rawdata['value'] ) && is_scalar( $rawdata['value'] ) ? (string) $rawdata['value'] : '';
+		update_option( $option, $value === $off ? $off : $on );
 		return '<span class="oxi-confirmation-success"></span>';
 	}
 
@@ -812,9 +894,7 @@ class ImageApi
 	 */
 	public function post_oxi_addons_font_awesome()
 	{
-		$rawdata = $this->validate_post();
-		update_option('oxi_addons_font_awesome', $rawdata['value']);
-		return '<span class="oxi-confirmation-success"></span>';
+		return $this->save_site_setting( 'oxi_addons_font_awesome', 'yes', 'no' );
 	}
 
 	/**
@@ -823,9 +903,7 @@ class ImageApi
 	 */
 	public function post_oxi_addons_way_points()
 	{
-		$rawdata = $this->validate_post();
-		update_option('oxi_addons_way_points', $rawdata['value']);
-		return '<span class="oxi-confirmation-success"></span>';
+		return $this->save_site_setting( 'oxi_addons_way_points', '', 'no' );
 	}
 	/**
 	 * Template Template Render
@@ -837,10 +915,12 @@ class ImageApi
 		global $wpdb;
 		$settings = json_decode($this->rawdata, true); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$child = $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . esc_sql($this->child_table) . ' WHERE styleid = %d ORDER by id ASC', $this->styleid), ARRAY_A);
-		$StyleName = $settings['image-hover-template'];
-		$name = explode('-', $StyleName);
+		$StyleName = is_array( $settings ) && isset( $settings['image-hover-template'] ) ? $settings['image-hover-template'] : '';
+		$cls = $this->module_class( $StyleName, 'Render' );
+		if ( '' === $cls ) {
+			return;
+		}
 		ob_start();
-		$cls = '\OXI_IMAGE_HOVER_PLUGINS\Modules\\' . $name[0] . '\Render\Effects' . $name[1];
 		$CLASS = new $cls();
 		$styledata = [
 			'rawdata' => $this->rawdata,
@@ -900,9 +980,7 @@ class ImageApi
 	 */
 	public function post_oxi_addons_google_font()
 	{
-		$rawdata = $this->validate_post();
-		update_option('oxi_addons_google_font', $rawdata['value']);
-		return '<span class="oxi-confirmation-success"></span>';
+		return $this->save_site_setting( 'oxi_addons_google_font', '', 'no' );
 	}
 
 	/**
@@ -911,8 +989,14 @@ class ImageApi
 	 */
 	public function post_oxi_addons_custom_parent_class()
 	{
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return '<span class="oxi-confirmation-failed"></span>';
+		}
 		$rawdata = $this->validate_post();
-		update_option('oxi_addons_custom_parent_class', $rawdata['value']);
+		$value   = is_array( $rawdata ) && isset( $rawdata['value'] ) && is_scalar( $rawdata['value'] ) ? (string) $rawdata['value'] : '';
+		// One or more CSS class names, nothing else.
+		$classes = array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', trim( $value ) ) ) );
+		update_option( 'oxi_addons_custom_parent_class', implode( ' ', $classes ) );
 		return '<span class="oxi-confirmation-success"></span>';
 	}
 
@@ -960,9 +1044,7 @@ class ImageApi
 	 */
 	public function post_oxi_image_support_massage()
 	{
-		$rawdata = $this->validate_post();
-		update_option('oxi_image_support_massage', $rawdata['value']);
-		return '<span class="oxi-confirmation-success"></span>';
+		return $this->save_site_setting( 'oxi_image_support_massage', '', 'no' );
 	}
 
 	/**
@@ -1019,7 +1101,7 @@ class ImageApi
 	public function post_shortcode_deactive()
 	{
 		global $wpdb;
-		$rawdata = $this->validate_post();
+		$rawdata = sanitize_key( $this->validate_post() );
 
 		$id = $rawdata . '-' . (int) $this->styleid;
 		$effects = $rawdata . '-ultimate';
@@ -1034,7 +1116,7 @@ class ImageApi
 	public function post_shortcode_active()
 	{
 		global $wpdb;
-		$rawdata = $this->validate_post();
+		$rawdata = sanitize_key( $this->validate_post() );
 		$id = $rawdata . '-' . (int) $this->styleid;
 		$effects = $rawdata . '-ultimate';
 
@@ -1071,16 +1153,13 @@ class ImageApi
 		if ((int) $this->styleid) :
 			$this->rawdata = str_ireplace( '</style>', '', $this->rawdata );
 			$wpdb->query($wpdb->prepare('UPDATE ' . esc_sql($this->parent_table) . ' SET rawdata = %s, stylesheet = %s WHERE id = %d', $this->rawdata, $stylesheet, $this->styleid));
-			$name = explode('-', $StyleName);
-			$cls = '\OXI_IMAGE_HOVER_PLUGINS\Modules\\' . $name[0] . '\Admin\Effects' . $name[1];
+			$cls = $this->module_class( $StyleName );
+			if ( '' === $cls ) {
+				return;
+			}
 			$CLASS = new $cls('admin');
 			return $CLASS->template_css_render($settings);
 		endif;
-	}
-
-	public function fixed_data($agr)
-	{
-		return hex2bin($agr);
 	}
 
 	public function post_web_import()
@@ -1095,10 +1174,15 @@ class ImageApi
 			return;
 		}
 
-		$params = json_decode( file_get_contents( $real_file ), true )[ $this->styleid ];
+		$params = json_decode( file_get_contents( $real_file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the plugin's own layout file, path checked above.
+		$params = is_array( $params ) && isset( $params[ $this->styleid ] ) ? $params[ $this->styleid ] : [];
 
-		$style = $params['style'];
-		$child = $params['child'];
+		$style = isset( $params['style'] ) && is_array( $params['style'] ) ? $params['style'] : [];
+		$child = isset( $params['child'] ) && is_array( $params['child'] ) ? $params['child'] : [];
+		$CLASS = $this->module_class( isset( $style['style_name'] ) ? $style['style_name'] : '' );
+		if ( '' === $CLASS ) {
+			return;
+		}
 
 		// Ensure rawdata is unslashed before insertion
 		$style['rawdata'] = is_string($style['rawdata']) ? stripslashes($style['rawdata']) : $style['rawdata'];
@@ -1109,7 +1193,6 @@ class ImageApi
 			$raw = json_decode($style['rawdata'], true); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			$raw['image-hover-style-id'] = $redirect_id;
 			$s = explode('-', $style['style_name']);
-			$CLASS = 'OXI_IMAGE_HOVER_PLUGINS\Modules\\' . ucfirst($s[0]) . '\Admin\Effects' . $s[1];
 			$C = new $CLASS('admin');
 			$f = $C->template_css_render($raw);
 			foreach ($child as $value) {
@@ -1122,6 +1205,21 @@ class ImageApi
 			);
 			return html_entity_decode($nonce_url);
 		endif;
+	}
+
+	/**
+	 * The classes the old image_hover_ultimate action may build: the three query classes that answer
+	 * with the next page of posts or items. Nothing else in the plugin is reachable through it.
+	 *
+	 * @since 9.12.4
+	 * @return string[]
+	 */
+	public static function ajax_classes() {
+		return [
+			'\\OXI_IMAGE_HOVER_PLUGINS\\Modules\\Dynamic\\Post_Query',
+			'\\OXI_IMAGE_HOVER_PLUGINS\\Modules\\Dynamic\\Layouts_Query',
+			'\\OXI_IMAGE_HOVER_PLUGINS\\Modules\\Display\\Files\\Style_1_Post_Query',
+		];
 	}
 
 	public function ajax_action()
@@ -1143,7 +1241,7 @@ class ImageApi
 
 		$classname = isset($_POST['class']) ? '\\' . str_replace('\\\\', '\\', sanitize_text_field(wp_unslash($_POST['class']))) : '';
 
-		if (strpos($classname, 'OXI_IMAGE_HOVER_PLUGINS') === false) :
+		if ( ! in_array( $classname, self::ajax_classes(), true ) ) :
 			return new WP_REST_Request('Invalid URL', 422);
 		endif;
 		$functionname = isset($_POST['functionname']) ? sanitize_text_field(wp_unslash($_POST['functionname'])) : '';

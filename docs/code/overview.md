@@ -12,7 +12,7 @@ Checked against the code on 2026-10-16 (version 9.12.1).
 | Text domain | `image-hover-effects-ultimate` |
 | Namespace | `OXI_IMAGE_HOVER_PLUGINS\` → plugin root (Composer PSR-4) |
 | Minimums | PHP 7.4, WordPress 6.2 (readme); tested up to 7.1 |
-| Freemius | `oxilab_iheu_v()`, id 20097, slug `oxi-image-hover-ultimate`, first path `admin.php?page=image-hover-ultimate-getting-started`, `has_paid_plans` true, `is_premium` false (Pro is a license on the same code), SDK in `vendor/freemius/wordpress-sdk` |
+| Freemius | `oxilab_iheu_v()`, id 20097, slug `oxi-image-hover-ultimate`, first path `admin.php?page=image-hover-ultimate-getting-started`, `has_paid_plans` true, `has_affiliation` `selected` (9.12.4, the Affiliation page), `is_premium` false (Pro is a license on the same code), SDK in `vendor/freemius/wordpress-sdk` |
 | Pro check | filter `oxi-image-hover-plugin-version` → `Admin_helper::check_current_version()`: legacy option `image_hover_ultimate_license_status` is `valid`, or `oxilab_iheu_v()->can_use_premium_code()` |
 | License | GPLv2 or later |
 
@@ -48,7 +48,7 @@ widget, a WPBakery element or a classic widget.
    - when `is_admin()`: `new Includes\Admin()` (Menu, an empty Notice, Account) and `User_Reviews()` (recommended
      plugins notice after 1 day, then the review notice after 7 days, or else the Pro upgrade notice after 10 days)
    - `Admin_Filters()`: registers `oxi-image-hover-support-and-comments`, `oxi-image-hover-plugin-version`,
-     `oxi-image-hover-plugin/admin_menu` (written as hex in the code)
+     `oxi-image-hover-plugin/admin_menu` (plain strings since 9.12.4, hex before)
    - `Shortcode_loader()`: `[iheu_ultimate_oxi]`, `Modules\Visual_Composer` (the `[iheu_oxi_VC]` shortcode),
      `Modules\Elementor`, `Modules\Gutenberg`, and `widget_text` → `do_shortcode`
    - The classic widget and the WPBakery element are hooked in the constructor, not here: `widgets_init` fires on

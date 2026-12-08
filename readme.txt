@@ -2,9 +2,9 @@
 Contributors: oxilab, richardmallick
 Tags: image hover effects, css3 effects, image hover animation, image gallery, photo gallery
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 9.12.3
+Stable tag: 9.12.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -194,6 +194,18 @@ The free version gives you access to all 10 modules and hundreds of layouts. Pro
 ---
 
 == Changelog ==
+
+= 9.12.4 =
+* 🐛 Fix: Styles created before version 9.3 open in the editor again (the loading spinner no longer stays).
+* 🔒 Security: Saved CSS can no longer close its style tag on the page, in the block editor or in the editor preview.
+* 🔒 Security: The site wide settings (assets, touch, parent class, support message) can only be changed by an administrator, and only their own values are stored.
+* 🔒 Security: Imported JSON files are checked and cleaned like an editor save, and only a real upload is read.
+* 🔒 Security: Style names are stored as plain text, and a style type from a request, a file or the database is used only when it is one of the plugin's own.
+* 🔒 Security: The old image_hover_ultimate AJAX action can only reach the plugin's three post query classes.
+* ✨ Improvement: Hook and option names are written as plain text instead of hex strings, so security scanners no longer flag them.
+* ✨ Improvement: Deleting an item in the editor now asks in the plugin's own dialog instead of the browser's plain confirm box.
+* 🆕 New: An Affiliation page under the Image Hover menu, where you can join the affiliate program and earn a commission on the sales you refer.
+* ✨ Improvement: The plugin's license, account and affiliate notices now match its own design, and the editor, Account, Affiliation, Settings and Getting Started pages show no admin notices at all.
 
 = 9.12.3 =
 * 🔒 Security: Fixed a stored XSS in Comparison, Lightbox, Magnifier and Carousel settings (CVE-2026-118056).

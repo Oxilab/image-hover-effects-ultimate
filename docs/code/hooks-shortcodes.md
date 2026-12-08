@@ -57,7 +57,7 @@ PHP use (the Shortcode page's "Copy PHP code"): `<?php echo do_shortcode('[iheu_
 | `oxi_image_user_permission`, `image_hover_ultimate_mobile_device_key`, `oxi_addons_font_awesome`, `oxi_addons_way_points`, `oxi_addons_google_font`, `oxi_addons_custom_parent_class`, `oxi_image_support_massage` | Save one setting | `settings.js` |
 | `oxi_image_hover_delete_data_on_uninstall` | Danger zone switch (`manage_options`) | `settings.js` |
 | `oxi_image_delete_all_data` | Deletes all data, needs `{"confirm":"DELETE"}` and `manage_options` | `settings.js` |
-| `notice_dissmiss` | Broken (reads an unset property); the notices use their own actions | none |
+| `notice_dissmiss` | Removed in 9.12.4 (read an unset property); the notices use their own actions | none |
 
 ## Hooks the plugin adds
 
@@ -85,13 +85,13 @@ PHP use (the Shortcode page's "Copy PHP code"): `<?php echo do_shortcode('[iheu_
 | --- | --- | --- |
 | `image-hover-effects-ultimate/before_init` | action | Before `init_plugin()` is hooked |
 | `oxilab_iheu_v_loaded` | action | Freemius is ready |
-| `oxi-image-hover-plugin-version` | filter (hex `6f78692d696d6167652d686f7665722d706c7567696e2d76657273696f6e`) | `true` when Pro is active |
-| `oxi-image-hover-plugin/admin_menu` | filter (hex `...2f61646d696e5f6d656e75`) | Prints the plugin menu bar |
-| `oxi-image-hover-support-and-comments` | filter (hex `...737570706f72742d616e642d636f6d6d656e7473`) | Support message (prints nothing today) |
+| `oxi-image-hover-plugin-version` | filter | `true` when Pro is active |
+| `oxi-image-hover-plugin/admin_menu` | filter | Prints the plugin menu bar |
+| `oxi-image-hover-support-and-comments` | filter | Support message (prints nothing today) |
 | `oxi_image_hover_has_pro_access` | filter | QA override for the upgrade notice only |
 
-Hex strings in the code decode as: `image_hover_ultimate_license_status` (the legacy license option), `valid`,
-`SupportAndComments`, `check_current_version`, `oxilab_admin_menu`.
+Until 9.12.3 these names and the legacy license option `image_hover_ultimate_license_status` were written as hex strings
+decoded with `hex2bin()`; since 9.12.4 they are plain strings (security scanners flagged the hex as obfuscation).
 
 ## Localized JS objects
 

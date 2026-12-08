@@ -202,9 +202,11 @@ class Public_Render {
 
         if ( $this->CSSDATA == '' && $this->admin == 'admin' ) {
             $name  = explode( '-', $this->dbdata['style_name'] );
-            $cls   = '\OXI_IMAGE_HOVER_PLUGINS\Modules\\' . $name[0] . '\Admin\\Effects' . $name[1];
-            $CLASS = new $cls( 'admin' );
-            $inlinecss .= $CLASS->inline_template_css_render( $this->style );
+            $cls   = '\OXI_IMAGE_HOVER_PLUGINS\Modules\\' . ucfirst( $name[0] ) . '\Admin\\Effects' . ( isset( $name[1] ) ? $name[1] : '' );
+            if ( class_exists( $cls ) ) {
+                $CLASS = new $cls( 'admin' );
+                $inlinecss .= $CLASS->inline_template_css_render( $this->style );
+            }
         } else {
             $this->font_familly_validation( json_decode( ( $this->dbdata['font_family'] != '' ? $this->dbdata['font_family'] : '[]' ), true ) );
             $inlinecss .= $this->CSSDATA;
@@ -225,7 +227,7 @@ class Public_Render {
         }
 
         if ( ! empty( $inlinecss ) ) {
-            $css = html_entity_decode( str_replace( '<br>', '', str_replace( '&nbsp;', ' ', $inlinecss ) ) );
+            $css = self::safe_css( html_entity_decode( str_replace( '<br>', '', str_replace( '&nbsp;', ' ', $inlinecss ) ) ) );
 
             if ( $is_direct_output ) {
                 echo '<style id="oxi-iheu-inline-css-' . esc_attr( $this->oxiid ) . '">' . $css . '</style>';
@@ -467,6 +469,21 @@ class Public_Render {
      */
     public static function repair_attribute_quotes( $rawdata ) {
         return (string) preg_replace( '/(?<![\\\\{\[,:])"(?![:,}\]])/', '\\"', $rawdata );
+    }
+
+    /**
+     * CSS that can't close the <style> tag it is printed in.
+     *
+     * Every "</" becomes "<\/": the browser no longer sees an end tag, and inside a CSS string "\/" is
+     * just "/", so the CSS keeps its meaning. Used at every point where saved CSS goes into a <style> tag.
+     *
+     * @since 9.12.4
+     *
+     * @param mixed $css The CSS.
+     * @return string
+     */
+    public static function safe_css( $css ) {
+        return str_replace( '</', '<\\/', (string) $css );
     }
 
     /**

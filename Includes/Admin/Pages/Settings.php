@@ -74,12 +74,17 @@ class Settings {
         <div class="oxi-iheu-set-row">
             <div class="oxi-iheu-set-row-text">
                 <label class="oxi-iheu-set-label" for="<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $label ); ?></label>
-                <p class="oxi-iheu-set-desc" id="<?php echo esc_attr( $name ); ?>-desc"><?php echo esc_html( $description ); ?></p>
+                <p class="oxi-iheu-set-desc" id="<?php echo esc_attr( $name ); ?>-desc">
+                    <?php echo esc_html( $description ); ?>
+                    <?php if ( ! current_user_can( 'manage_options' ) ) : ?>
+                        <?php esc_html_e( 'Only an administrator can change this.', 'image-hover-effects-ultimate' ); ?>
+                    <?php endif; ?>
+                </p>
             </div>
             <div class="oxi-iheu-set-row-control">
                 <span class="oxi-iheu-set-status" data-status-for="<?php echo esc_attr( $name ); ?>" aria-live="polite"></span>
                 <span class="oxi-iheu-set-switch">
-                    <input type="checkbox" role="switch" id="<?php echo esc_attr( $name ); ?>" name="<?php echo esc_attr( $name ); ?>" data-on="<?php echo esc_attr( $on ); ?>" data-off="<?php echo esc_attr( $off ); ?>" aria-describedby="<?php echo esc_attr( $name ); ?>-desc" <?php checked( $checked ); ?>>
+                    <input type="checkbox" role="switch" id="<?php echo esc_attr( $name ); ?>" name="<?php echo esc_attr( $name ); ?>" data-on="<?php echo esc_attr( $on ); ?>" data-off="<?php echo esc_attr( $off ); ?>" aria-describedby="<?php echo esc_attr( $name ); ?>-desc" <?php checked( $checked ); ?> <?php disabled( ! current_user_can( 'manage_options' ) ); ?>>
                     <span class="oxi-iheu-set-switch-track" aria-hidden="true"><span class="oxi-iheu-set-switch-thumb"></span></span>
                 </span>
             </div>
@@ -476,7 +481,7 @@ class Settings {
                                 </div>
                                 <div class="oxi-iheu-set-row-control">
                                     <span class="oxi-iheu-set-status" data-status-for="oxi_addons_custom_parent_class" aria-live="polite"></span>
-                                    <input type="text" class="oxi-iheu-set-input" id="oxi_addons_custom_parent_class" name="oxi_addons_custom_parent_class" value="<?php echo esc_attr( get_option( 'oxi_addons_custom_parent_class' ) ); ?>" placeholder="my-hover-wrap" spellcheck="false" autocomplete="off" aria-describedby="oxi_addons_custom_parent_class-desc">
+                                    <input type="text" class="oxi-iheu-set-input" id="oxi_addons_custom_parent_class" name="oxi_addons_custom_parent_class" value="<?php echo esc_attr( get_option( 'oxi_addons_custom_parent_class' ) ); ?>" placeholder="my-hover-wrap" <?php disabled( ! current_user_can( 'manage_options' ) ); ?> spellcheck="false" autocomplete="off" aria-describedby="oxi_addons_custom_parent_class-desc">
                                 </div>
                             </div>
                             <?php

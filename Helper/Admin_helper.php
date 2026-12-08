@@ -121,26 +121,6 @@ trait Admin_helper
 	}
 
 	/**
-	 * Plugin fixed
-	 *
-	 * @since 9.3.0
-	 */
-	public function fixed_data($agr)
-	{
-		return hex2bin($agr);
-	}
-
-	/**
-	 * Plugin fixed debugging data
-	 *
-	 * @since 9.3.0
-	 */
-	public function fixed_debug_data($str)
-	{
-		return bin2hex($str);
-	}
-
-	/**
 	 * Admin Notice Check
 	 *
 	 * @since 9.3.0
@@ -206,9 +186,9 @@ trait Admin_helper
 	 */
 	public function check_current_version($agr)
 	{
-		$vs = get_option($this->fixed_data('696d6167655f686f7665725f756c74696d6174655f6c6963656e73655f737461747573'));
+		$vs = get_option( 'image_hover_ultimate_license_status' );
 
-		if ($vs == $this->fixed_data('76616c6964') || oxilab_iheu_v()->can_use_premium_code()) {
+		if ( 'valid' === $vs || oxilab_iheu_v()->can_use_premium_code() ) {
 			return true;
 		} else {
 			return false;
@@ -264,8 +244,8 @@ trait Admin_helper
 	{
 		$has_pro = false;
 		try {
-			$license = get_option($this->fixed_data('696d6167655f686f7665725f756c74696d6174655f6c6963656e73655f737461747573'));
-			if ($license === $this->fixed_data('76616c6964')) :
+			$license = get_option( 'image_hover_ultimate_license_status' );
+			if ( 'valid' === $license ) :
 				$has_pro = true;
 			elseif (function_exists('oxilab_iheu_v') && oxilab_iheu_v()->can_use_premium_code()) :
 				$has_pro = true;
@@ -326,8 +306,10 @@ trait Admin_helper
 
 	public function Admin_Filters()
 	{
-		add_filter($this->fixed_data('6f78692d696d6167652d686f7665722d737570706f72742d616e642d636f6d6d656e7473'), [$this, $this->fixed_data('537570706f7274416e64436f6d6d656e7473')]);
-		add_filter($this->fixed_data('6f78692d696d6167652d686f7665722d706c7567696e2d76657273696f6e'), [$this, $this->fixed_data('636865636b5f63757272656e745f76657273696f6e')]);
-		add_filter($this->fixed_data('6f78692d696d6167652d686f7665722d706c7567696e2f61646d696e5f6d656e75'), [$this, $this->fixed_data('6f78696c61625f61646d696e5f6d656e75')]);
+		// phpcs:disable WordPress.NamingConventions.ValidHookName.UseUnderscores -- the plugin's existing hook names.
+		add_filter( 'oxi-image-hover-support-and-comments', [ $this, 'SupportAndComments' ] );
+		add_filter( 'oxi-image-hover-plugin-version', [ $this, 'check_current_version' ] );
+		add_filter( 'oxi-image-hover-plugin/admin_menu', [ $this, 'oxilab_admin_menu' ] );
+		// phpcs:enable WordPress.NamingConventions.ValidHookName.UseUnderscores
 	}
 }

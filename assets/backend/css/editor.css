@@ -923,3 +923,10 @@ body.oxi-iheu-editor #oxi-addons-list-data-modal .modal-footer .btn-success:hove
     background: #15803d;
     border-color: #15803d;
 }
+
+/* Delete item dialog (9.12.4): the wrapper only carries the settings.css tokens, it takes no space itself. */
+body.oxi-iheu-editor .oxi-iheu-editor-dialogs {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}

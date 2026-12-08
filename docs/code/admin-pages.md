@@ -13,6 +13,11 @@ Every screen of the plugin, checked 2026-10-16. Menu: **Image Hover** (icon `ima
 | Getting Started | `image-hover-ultimate-getting-started` | `Includes\Admin\Pages\GettingStarted` | settings, admin-menu, getting-started, howto | none | none |
 | Settings | `oxi-image-hover-ultimate-settings` | `Includes\Admin\Pages\Settings` | bootstrap, admin, settings, howto | `settings.js` | one `post_<option>` per field, `oxi_image_hover_delete_data_on_uninstall`, `oxi_image_delete_all_data` |
 | Account (Freemius) | `oxi-image-hover-ultimate-account` | Freemius template wrapped by `Includes\Admin\Account` | settings, account, admin-menu, howto | Freemius | Freemius |
+| Affiliation (Freemius, 9.12.4) | `oxi-image-hover-ultimate-affiliation` | Freemius `/forms/affiliation.php` (`has_affiliation` = `selected` in the init) wrapped by `Includes\Admin\Affiliation`: hero with the commission badge, the form on the left, "How it works" on the right (the Flipbox design); `manage_options` (Freemius) | settings, account, affiliation, admin-menu, howto | Freemius | Freemius |
+
+No admin notices show on Account, Affiliation, Settings, Getting Started and the editor (9.12.4; `Includes\Admin\Account::is_quiet_page()`: `NO_NOTICE_PAGES` plus `?effects=&styleid=`; `hide_notices()` removes the notice hooks and `notices.css` hides the rest through `body.oxi-iheu-no-notices`). On the other plugin pages only the plugin's own notices show (`Includes\Admin\Notice`, 9.12.3).
+
+The editor's Delete button on an item (in the preview iframe, forwarded to the parent) opens the plugin's own confirmation dialog, `#oxi-iheu-delete-item-dialog`, printed by `Page\Admin_Render::render()` inside a `.oxi-iheu-settings` wrapper so the Settings page dialog rules in `settings.css` apply (the editor loads `settings.css` for this since 9.12.4); the flow (open, Cancel, Escape, Delete item with a status line) is in `editors.js`. The browser `confirm()` is only the fallback when the dialog markup is missing.
 
 Getting Started is also the page Freemius opens after activation (`first-path`).
 

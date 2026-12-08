@@ -59,7 +59,7 @@ menu bar.
 `oxilab_admin_menu()` (the plugin menu bar: Image Hover, Shortcode, "How to use?", Upgrade on free sites, Demo, Docs,
 Support, Settings icon), `User_Reviews()`, `admin_notice()`, `admin_upgrade_notice()`, `admin_recommended()`,
 `has_pro_access()` (filterable with `oxi_image_hover_has_pro_access`, only for the notice), `check_current_version()`,
-`installation_date()`, `upgrade_notice_date()`, `Admin_Filters()`, `fixed_data()` (hex decode).
+`installation_date()`, `upgrade_notice_date()`, `Admin_Filters()` (plain hook names since 9.12.4; the hex helpers are gone).
 
 ## Helper\Public_Helper
 

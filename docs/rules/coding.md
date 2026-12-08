@@ -19,7 +19,7 @@ admin screens look, and how a release goes out. Read [00-general.md](00-general.
 | Data | Tables `{prefix}image_hover_ultimate_style` and `_list`, plus the shared `{prefix}oxi_div_import`. A new option goes into `Classes/Data_Cleaner.php` (SETTINGS or OPTIONS) so uninstall removes it. |
 | Assets | Plain CSS and JS, no build step. Admin: `assets/backend/`; front end: `assets/frontend/` and each module's `Files/`. Enqueued in `Includes/Assets.php`, `Helper/CSS_JS_Loader.php`, `Page/Admin_Render.php` and each `Render/EffectsN::public_css()`. |
 | Freemius | `oxilab_iheu_v()`. Pro check: the filter `oxi-image-hover-plugin-version` (`Admin_helper::check_current_version()`: legacy license option `image_hover_ultimate_license_status` = `valid`, or `can_use_premium_code()`). Before `Admin_Filters()` has run, use `has_pro_access()` instead. |
-| Hex strings | `Admin_helper::Admin_Filters()` and the license checks name hooks and options as hex (`fixed_data('6f78...')`). The decoded names are in [../code/hooks-shortcodes.md](../code/hooks-shortcodes.md). Don't add new hex names; write plain strings. |
+| No hex strings | Until 9.12.3 `Admin_helper::Admin_Filters()` and the license checks named hooks and options as hex (`fixed_data('6f78...')`); a GoDaddy scan flagged the plugin (2026-12-08) and the hex helpers were removed in 9.12.4. Never write `hex2bin`, `base64_decode` or other decoded names: plain strings only. |
 
 ## Style
 
@@ -30,6 +30,9 @@ admin screens look, and how a release goes out. Read [00-general.md](00-general.
   obvious. No dashes in comments ([00-general.md](00-general.md) rule 4).
 - New methods carry `@since` with the version that will ship them.
 - Text domain `image-hover-effects-ultimate`; every new string is translatable and escaped.
+- Line endings: `Helper/Sanitization.php` and `assets/backend/js/editors.js` (and maybe others) use CRLF. An edit script that
+  reads them in text mode rewrites every line and the diff shows the whole file (happened 2026-12-08). Check with `file -b`,
+  edit with `newline=''` in Python or use the Edit tool, and confirm `git diff --stat` shows only the lines you meant.
 
 ## Security checklist (every change)
 
@@ -55,9 +58,8 @@ Every request:
   `$this->js_number( $value, $fallback )` (numbers) from `Page/Public_Render.php`, and a URL through `esc_url_raw()`
   first; never `'"' . $value . '"'` (CVE-2026-118056, 9.12.3). Test with `cve-2026-118056.php` (add the layout's
   fields to its case list).
-- CSS printed inside `<style>` must not be able to close the tag. Today only the exact `</style>` is removed
-  (`str_ireplace`), which misses `</style >`; new code writes every `</` as `<\/` instead (see
-  [../code/security.md](../code/security.md), open item 1).
+- CSS printed inside `<style>` goes through `Public_Render::safe_css()` (9.12.4), which writes every `</` as `<\/`.
+  Use it at every new output point; never print saved CSS into a `<style>` tag without it.
 - Never let a missing row or class cause a fatal error: check before `new $cls` and before reading array keys.
 
 Public (logged out):
@@ -240,9 +242,8 @@ home, Create New, the editor). They share one look:
   `image_hover_ultimate` AJAX action, whose handler `ImageApi::ajax_action()` starts with the admin permission
   check (added in 9.11.5), so a logged-out visitor gets nothing back. Read from the code on 2026-10-16, not yet
   run in a browser; confirm before fixing.
-- Admin notice dismissal through `post_notice_dissmiss()` reads `$this->request`, which is never set; the working
-  path is `Support_Reviews::ajax_action()` (`wp_ajax_oxi_image_admin_notice`). That handler checks the nonce but not
-  the capability and doesn't end with `wp_die()`.
+- ~~Admin notice dismissal through `post_notice_dissmiss()`~~ removed in 9.12.4; `Support_Reviews::ajax_action()` now
+  checks `manage_options` as well as the nonce.
 - `post_web_import()` reads a `template/` folder that doesn't exist in the plugin; the Create page's old "Demos"
   buttons that called it are gone. Dead code.
 - `Includes/Installation.php` (a Flipbox copy, uses `OXI_FLIP_BOX_PLUGIN_VERSION`) and `Includes/Frontend.php` are

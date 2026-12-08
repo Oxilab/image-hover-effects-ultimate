@@ -112,8 +112,7 @@ class Gutenberg {
             }
         }
         if ( $queued_css ) {
-            $queued_css  = str_ireplace( '</style>', '', $queued_css );
-            $inline_css .= '<style id="iheu-block-shortcode-css">' . $queued_css . '</style>';
+            $inline_css .= '<style id="iheu-block-shortcode-css">' . \OXI_IMAGE_HOVER_PLUGINS\Page\Public_Render::safe_css( $queued_css ) . '</style>';
         }
 
         return $inline_css . '<div class="iheu-gutenberg-block">' . $shortcode_output . '</div>';

@@ -474,30 +474,83 @@ jQuery.noConflict();
             });
         },
         delete: function(childid) {
-            var rawdata = "delete";
-            var functionname = "elements_template_modal_data_delete";
-            var status = confirm("Do you Want to Delete this?");
-            if (status === false) {
+            // The styled confirmation below; the browser confirm() only when the dialog is missing.
+            if (!$deleteDialog.length) {
+                if (confirm("Do you Want to Delete this?")) {
+                    deleteItem(childid, function () {});
+                }
                 return false;
-            } else {
-                OxiAddonsTemplateSettings(functionname, rawdata, styleid, childid, function (callback) {
-                    if (callback === "done") {
-                        $("#OXIAADDONSCHANGEDPOPUP .icon-box").html('<span class="dashicons dashicons-trash"></span>');
-                        $("#OXIAADDONSCHANGEDPOPUP .modal-body.text-center h4").html("Deleted :(");
-                        $("#OXIAADDONSCHANGEDPOPUP .modal-body.text-center p").html("Your data has been delete successfully.");
-                        $("#OXIAADDONSCHANGEDPOPUP").modal("show");
-                        // OxiAddonsModalConfirm(".shortcode-addons-template-item-delete", "Delete") // Can't confirm on missing element
-                        setTimeout(function () {
-                            $("#OXIAADDONSCHANGEDPOPUP").modal("hide");
-                        }, 3000);
-                        OxiAddonsPreviewDataLoader();
-                    } else {
-                        alert("Data Error")
-                    }
-                });
             }
+            deleteChildId = childid;
+            deleteDialogStatus('');
+            $deleteDialog.find('button').prop('disabled', false);
+            $deleteDialog.prop('hidden', false);
+            $('body').addClass('oxi-iheu-set-dialog-open');
+            setTimeout(function () {
+                $('#oxi-iheu-delete-item-submit').trigger('focus');
+            }, 50);
+            return false;
         }
     };
+
+    // Delete item dialog (9.12.4): the Settings page dialog markup printed by Admin_Render::render().
+    var $deleteDialog = $('#oxi-iheu-delete-item-dialog');
+    var deleteChildId = null;
+    var deleteBusy = false;
+
+    function deleteDialogStatus(state) {
+        var $status = $deleteDialog.find('.oxi-iheu-set-dialog-status');
+        $status.attr('data-state', state).text(state ? $status.attr('data-' + state) : '');
+    }
+
+    function closeDeleteDialog() {
+        if (deleteBusy) {
+            return;
+        }
+        $deleteDialog.prop('hidden', true);
+        $('body').removeClass('oxi-iheu-set-dialog-open');
+        deleteChildId = null;
+    }
+
+    // Runs the delete; done(true) when the server answered "done", done(false) otherwise.
+    function deleteItem(childid, done) {
+        var answered = false;
+        OxiAddonsTemplateSettings('elements_template_modal_data_delete', 'delete', styleid, childid, function (callback) {
+            answered = true;
+            if (callback === 'done') {
+                OxiAddonsPreviewDataLoader();
+            }
+            done(callback === 'done');
+        }).then(function () {
+            if (!answered) {
+                done(false);
+            }
+        });
+    }
+
+    $deleteDialog.on('click', '[data-oxi-iheu-close]', closeDeleteDialog);
+    $(document).on('keydown', function (e) {
+        if (e.key === 'Escape' && $deleteDialog.length && !$deleteDialog.prop('hidden')) {
+            closeDeleteDialog();
+        }
+    });
+    $('#oxi-iheu-delete-item-submit').on('click', function () {
+        if (!deleteChildId || deleteBusy) {
+            return;
+        }
+        deleteBusy = true;
+        deleteDialogStatus('saving');
+        $deleteDialog.find('button').prop('disabled', true);
+        deleteItem(deleteChildId, function (ok) {
+            deleteBusy = false;
+            $deleteDialog.find('button').prop('disabled', false);
+            if (ok) {
+                closeDeleteDialog();
+            } else {
+                deleteDialogStatus('error');
+            }
+        });
+    });
 
     $("body").on("click", ".shortcode-addons-template-item-edit", function (e) {
         e.preventDefault();
@@ -774,6 +827,10 @@ jQuery.noConflict();
                 var step = parseFloat($(this).siblings('.shortcode-form-slider-input').children('input').attr('step'));
                 var min = parseFloat($(this).siblings('.shortcode-form-slider-input').children('input').attr('min'));
                 var max = parseFloat($(this).siblings('.shortcode-form-slider-input').children('input').attr('max'));
+                // A saved value the control can't read leaves these empty; skip this one slider instead of stopping the whole editor.
+                if (isNaN(step) || isNaN(min) || isNaN(max) || step <= 0 || max <= min) {
+                    return;
+                }
                 if (step % 1 == 0) {
                     decimals = 0;
                 } else if (step % 0.1 == 0) {

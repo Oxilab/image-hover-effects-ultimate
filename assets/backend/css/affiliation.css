@@ -1,0 +1,495 @@
+/*
+ * Image Hover Effects Ultimate: Freemius Affiliation page (9.12.4, same design as Flipbox and Product Layouts).
+ * Loaded after settings.css and account.css, which supply the color
+ * tokens, the hero and the buttons (the wrapper carries
+ * .oxi-iheu-settings, .oxi-iheu-account and .oxi-iheu-affiliation); colors are
+ * the Image Hover tokens from settings.css.
+ * Freemius prints its own affiliation.css later in the footer, with
+ * "#fs_affiliation_content_wrapper ..." rules and a few !important font
+ * sizes, so every rule here starts with .oxi-iheu-affiliation to outrank it.
+ */
+
+/* Hero: commission badge */
+
+.oxi-iheu-aff-rate {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-width: 112px;
+	padding: 10px 18px;
+	background: var(--iheu-surface);
+	border: 1px solid rgba(238, 50, 110, 0.35);
+	border-radius: 12px;
+	box-shadow: 0 6px 16px rgba(238, 50, 110, 0.14);
+}
+
+.oxi-iheu-aff-rate-value {
+	font-size: 28px;
+	font-weight: 800;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+	color: var(--iheu-brand);
+}
+
+.oxi-iheu-aff-rate-label {
+	margin-top: 2px;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--iheu-ink-3);
+}
+
+/* Freemius' status messages, which WordPress moves below the hero */
+
+.oxi-iheu-affiliation > .updated,
+.oxi-iheu-affiliation > .error,
+.oxi-iheu-affiliation > .notice-warning {
+	margin: 0 0 20px;
+	padding: 12px 16px;
+	background: var(--iheu-surface);
+	border: 1px solid var(--iheu-line);
+	border-left-width: 4px;
+	border-radius: 10px;
+	box-shadow: var(--iheu-shadow);
+}
+
+.oxi-iheu-affiliation > .updated {
+	border-left-color: #12b76a;
+}
+
+.oxi-iheu-affiliation > .error {
+	border-left-color: #f04438;
+}
+
+.oxi-iheu-affiliation > .notice-warning {
+	border-left-color: var(--iheu-brand);
+}
+
+.oxi-iheu-affiliation > .updated p,
+.oxi-iheu-affiliation > .error p,
+.oxi-iheu-affiliation > .notice-warning p {
+	margin: 0;
+	padding: 0;
+	font-size: 14px;
+	line-height: 1.6;
+	color: var(--iheu-ink);
+}
+
+.oxi-iheu-affiliation > .updated a {
+	font-weight: 600;
+	color: var(--iheu-brand-strong);
+}
+
+/* Layout: Freemius' card on the left, "How it works" on the right */
+
+.oxi-iheu-aff-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 340px;
+	gap: 24px;
+	align-items: start;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper {
+	margin: 0;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper #poststuff {
+	padding-top: 0;
+	min-width: 0;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper .postbox {
+	margin: 0;
+	min-width: 0;
+	background: var(--iheu-surface);
+	border: 1px solid var(--iheu-line);
+	border-radius: var(--iheu-radius);
+	box-shadow: var(--iheu-shadow);
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper .postbox .inside {
+	margin: 0;
+	padding: 28px;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper #messages {
+	margin: 0;
+}
+
+/* Intro */
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper #application_messages_container {
+	margin-bottom: 24px;
+	padding: 20px 22px;
+	background:
+		radial-gradient(260px 120px at 100% 0%, rgba(238, 50, 110, 0.14), transparent 70%),
+		var(--iheu-brand-soft);
+	border-radius: 12px;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper #application_messages_container p {
+	margin: 0;
+	font-size: 14px !important;
+	line-height: 1.6 !important;
+	color: var(--iheu-ink-2);
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper #application_messages_container p:first-child {
+	margin-bottom: 4px;
+	font-size: 17px !important;
+	font-weight: 700;
+	color: var(--iheu-ink);
+}
+
+/* Program summary */
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper h3 {
+	margin: 0 0 14px;
+	padding: 0;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.4;
+	color: var(--iheu-ink);
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper .entry-content > ul {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper .entry-content > ul li {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin: 0;
+	padding: 12px 14px;
+	font-size: 13px !important;
+	line-height: 1.55 !important;
+	color: var(--iheu-ink-2);
+	background: #fff6f9;
+	border: 1px solid var(--iheu-line);
+	border-radius: 10px;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper .entry-content > ul li::before {
+	content: "\f147";
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	margin: 0;
+	font-family: dashicons;
+	font-size: 18px;
+	font-weight: 400;
+	line-height: 1;
+	color: var(--iheu-success);
+	background: var(--iheu-success-soft);
+	border-radius: 50%;
+}
+
+/* Buttons: Become an affiliate, Cancel, Apply */
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper .button {
+	display: inline-flex;
+	align-items: center;
+	height: auto;
+	min-height: 42px;
+	margin: 24px 8px 0 0;
+	padding: 9px 22px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+	color: var(--iheu-ink);
+	background: var(--iheu-surface);
+	border: 1px solid var(--iheu-line-2);
+	border-radius: 8px;
+	box-shadow: var(--iheu-shadow);
+	transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper .button:hover {
+	color: var(--iheu-brand-strong);
+	border-color: var(--iheu-brand);
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper .button.button-primary {
+	color: #ffffff;
+	background: var(--iheu-brand);
+	border-color: var(--iheu-brand);
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 4px 12px rgba(238, 50, 110, 0.25);
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper .button.button-primary:hover {
+	color: #ffffff;
+	background: var(--iheu-brand-strong);
+	border-color: var(--iheu-brand-strong);
+}
+
+/* Apply stays disabled until the terms checkbox is ticked. */
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper .button.disabled,
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper .button.button-primary.disabled {
+	color: #98a2b3 !important;
+	background: #f2f4f7 !important;
+	border-color: var(--iheu-line) !important;
+	box-shadow: none !important;
+	cursor: not-allowed;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper .button:focus {
+	outline: none;
+	box-shadow: 0 0 0 4px var(--iheu-brand-ring);
+}
+
+/* Application form */
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper #application_form_container {
+	margin-top: 28px;
+	padding-top: 24px;
+	border-top: 1px solid var(--iheu-line);
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form .input-container {
+	margin-bottom: 18px;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form .input-container .input-label {
+	margin-bottom: 6px;
+	font-size: 13px !important;
+	font-weight: 600;
+	line-height: 1.4 !important;
+	color: var(--iheu-ink);
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form .input-container label:not(.input-label) {
+	font-size: 14px !important;
+	line-height: 1.5 !important;
+	color: var(--iheu-ink-2);
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form input[type="text"],
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form textarea {
+	width: 100%;
+	max-width: 560px;
+	min-height: 42px;
+	padding: 8px 12px;
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--iheu-ink);
+	background: var(--iheu-surface);
+	border: 1px solid var(--iheu-line-2);
+	border-radius: 8px;
+	box-shadow: none;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form textarea {
+	min-height: 110px;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form input[type="text"]:focus,
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form textarea:focus {
+	border-color: var(--iheu-brand);
+	outline: none;
+	box-shadow: 0 0 0 4px var(--iheu-brand-ring);
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form input[readonly],
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form textarea[readonly] {
+	color: var(--iheu-ink-2);
+	background: #f9fafb;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form .description {
+	max-width: 560px;
+	margin: 6px 0 0;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--iheu-ink-3);
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form #add_domain,
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form .remove-domain {
+	margin-top: 6px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--iheu-brand-strong);
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form #add_domain.disabled {
+	color: #98a2b3;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form input[type="checkbox"] {
+	margin: 0 8px 0 0;
+	border-color: var(--iheu-line-2);
+	border-radius: 4px;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form input[type="checkbox"]:checked {
+	background: var(--iheu-brand);
+	border-color: var(--iheu-brand);
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form input[type="checkbox"]:checked::before {
+	filter: brightness(0) invert(1);
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form input[type="checkbox"]:focus {
+	box-shadow: 0 0 0 4px var(--iheu-brand-ring);
+}
+
+/* The terms checkbox, last in the form */
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper #application_form_container > div:last-child {
+	padding: 14px 16px;
+	background: #fff6f9;
+	border: 1px solid var(--iheu-line);
+	border-radius: 10px;
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper #application_form_container > div:last-child label {
+	font-size: 14px !important;
+	line-height: 1.5 !important;
+	color: var(--iheu-ink-2);
+}
+
+.oxi-iheu-affiliation #fs_affiliation_content_wrapper form a {
+	font-weight: 600;
+	color: var(--iheu-brand-strong);
+}
+
+/* "How it works" */
+
+.oxi-iheu-aff-card {
+	padding: 24px;
+	background: var(--iheu-surface);
+	border: 1px solid var(--iheu-line);
+	border-radius: var(--iheu-radius);
+	box-shadow: var(--iheu-shadow);
+}
+
+.oxi-iheu-affiliation .oxi-iheu-aff-card-title {
+	margin: 0 0 18px;
+	padding: 0;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.4;
+	color: var(--iheu-ink);
+}
+
+.oxi-iheu-affiliation .oxi-iheu-aff-steps {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: iheu-step;
+}
+
+.oxi-iheu-affiliation .oxi-iheu-aff-steps li {
+	position: relative;
+	margin: 0;
+	padding: 0 0 20px 46px;
+	counter-increment: iheu-step;
+}
+
+.oxi-iheu-affiliation .oxi-iheu-aff-steps li:last-child {
+	padding-bottom: 0;
+}
+
+/* Numbered dot, joined to the next step by a thin line. */
+.oxi-iheu-affiliation .oxi-iheu-aff-steps li::before {
+	content: counter(iheu-step);
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 30px;
+	height: 30px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--iheu-brand);
+	background: var(--iheu-brand-soft);
+	border-radius: 50%;
+}
+
+.oxi-iheu-affiliation .oxi-iheu-aff-steps li:not(:last-child)::after {
+	content: "";
+	position: absolute;
+	top: 34px;
+	bottom: 4px;
+	left: 14px;
+	width: 2px;
+	background: var(--iheu-line);
+	border-radius: 1px;
+}
+
+.oxi-iheu-affiliation .oxi-iheu-aff-steps strong {
+	display: block;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 30px;
+	color: var(--iheu-ink);
+}
+
+.oxi-iheu-affiliation .oxi-iheu-aff-steps span {
+	display: block;
+	font-size: 13px;
+	line-height: 1.55;
+	color: var(--iheu-ink-3);
+}
+
+.oxi-iheu-affiliation .oxi-iheu-aff-card .oxi-iheu-set-btn {
+	width: 100%;
+	justify-content: center;
+	margin-top: 22px;
+}
+
+.oxi-iheu-affiliation .oxi-iheu-set-btn.is-primary {
+	color: #ffffff;
+	background: var(--iheu-brand);
+	border-color: var(--iheu-brand);
+}
+
+.oxi-iheu-affiliation .oxi-iheu-set-btn.is-primary:hover,
+.oxi-iheu-affiliation .oxi-iheu-set-btn.is-primary:focus {
+	color: #ffffff;
+	background: var(--iheu-brand-strong);
+	border-color: var(--iheu-brand-strong);
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+	.oxi-iheu-aff-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 782px) {
+	.oxi-iheu-affiliation .oxi-iheu-aff-rate {
+		order: 3;
+		flex-direction: row;
+		gap: 8px;
+		min-width: 0;
+		padding: 8px 14px;
+	}
+
+	.oxi-iheu-aff-rate-value {
+		font-size: 20px;
+	}
+
+	.oxi-iheu-affiliation #fs_affiliation_content_wrapper .postbox .inside {
+		padding: 20px 16px;
+	}
+
+	.oxi-iheu-affiliation #fs_affiliation_content_wrapper .entry-content > ul {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

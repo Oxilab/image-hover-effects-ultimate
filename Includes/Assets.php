@@ -108,9 +108,12 @@ class Assets {
 	 */
 	public function admin_enqueue_scriptss() {
 		$current_screen = get_current_screen()->id;
-		$current_page   = isset( $_GET['page'] ) && $_GET['page'] ? $_GET['page'] : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only, picks which admin styles to load.
+		$current_page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 
 		wp_enqueue_style( 'image-hover-ultimate-global-admin-style', OXI_IMAGE_HOVER_URL . 'assets/backend/css/global-admin.css', false, filemtime( OXI_IMAGE_HOVER_PATH . 'assets/backend/css/global-admin.css' ) );
+		// The plugin's Freemius notices (9.12.4); scoped to its own notices, so safe everywhere.
+		wp_enqueue_style( 'oxi-iheu-notices-css', OXI_IMAGE_HOVER_URL . 'assets/backend/css/notices.css', false, filemtime( OXI_IMAGE_HOVER_PATH . 'assets/backend/css/notices.css' ) );
 
 		if ( 'oxi-image-hover-ultimate' === $current_page || 'oxi-image-hover-shortcode' === $current_page || 'oxi-image-hover-ultimate-settings' === $current_page ) {
 			$this->loader_font_familly_validation( [ 'Bree+Serif', 'Source+Sans+Pro' ] );
@@ -122,6 +125,8 @@ class Assets {
             // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended
             if ( isset( $_GET['effects'] ) && isset( $_GET['styleid'] ) ) {
                 wp_enqueue_style( 'oxilab-image-hover-single-editor-css', OXI_IMAGE_HOVER_URL . 'assets/backend/css/single_editor_page.css', false, filemtime( OXI_IMAGE_HOVER_PATH . 'assets/backend/css/single_editor_page.css' ) );
+                // The delete item dialog (9.12.4) is the Settings page dialog: its tokens and rules live in settings.css.
+                wp_enqueue_style( 'oxilab-image-hover-settings-css', OXI_IMAGE_HOVER_URL . 'assets/backend/css/settings.css', [], filemtime( OXI_IMAGE_HOVER_PATH . 'assets/backend/css/settings.css' ) );
                 // Visual layer of the editor, scoped to body.oxi-iheu-editor (see editor_body_class()).
                 wp_enqueue_style( 'oxilab-image-hover-editor-css', OXI_IMAGE_HOVER_URL . 'assets/backend/css/editor.css', [ 'oxilab-image-hover-single-editor-css' ], filemtime( OXI_IMAGE_HOVER_PATH . 'assets/backend/css/editor.css' ) );
             }
@@ -156,6 +161,15 @@ class Assets {
 		if ( 'oxi-image-hover-ultimate-account' === $current_page ) {
 			wp_enqueue_style( 'oxilab-image-hover-settings-css', OXI_IMAGE_HOVER_URL . 'assets/backend/css/settings.css', [], filemtime( OXI_IMAGE_HOVER_PATH . 'assets/backend/css/settings.css' ) );
 			wp_enqueue_style( 'oxilab-image-hover-account-css', OXI_IMAGE_HOVER_URL . 'assets/backend/css/account.css', [ 'oxilab-image-hover-settings-css' ], filemtime( OXI_IMAGE_HOVER_PATH . 'assets/backend/css/account.css' ) );
+			wp_enqueue_style( 'oxilab-image-hover-admin-menu-css', OXI_IMAGE_HOVER_URL . 'assets/backend/css/admin-menu.css', [], filemtime( OXI_IMAGE_HOVER_PATH . 'assets/backend/css/admin-menu.css' ) );
+			$this->enqueue_howto_css();
+		}
+
+		// Freemius Affiliation page (9.12.4): the Account page styles plus its own.
+		if ( 'oxi-image-hover-ultimate-affiliation' === $current_page ) {
+			wp_enqueue_style( 'oxilab-image-hover-settings-css', OXI_IMAGE_HOVER_URL . 'assets/backend/css/settings.css', [], filemtime( OXI_IMAGE_HOVER_PATH . 'assets/backend/css/settings.css' ) );
+			wp_enqueue_style( 'oxilab-image-hover-account-css', OXI_IMAGE_HOVER_URL . 'assets/backend/css/account.css', [ 'oxilab-image-hover-settings-css' ], filemtime( OXI_IMAGE_HOVER_PATH . 'assets/backend/css/account.css' ) );
+			wp_enqueue_style( 'oxilab-image-hover-affiliation-css', OXI_IMAGE_HOVER_URL . 'assets/backend/css/affiliation.css', [ 'oxilab-image-hover-account-css' ], filemtime( OXI_IMAGE_HOVER_PATH . 'assets/backend/css/affiliation.css' ) );
 			wp_enqueue_style( 'oxilab-image-hover-admin-menu-css', OXI_IMAGE_HOVER_URL . 'assets/backend/css/admin-menu.css', [], filemtime( OXI_IMAGE_HOVER_PATH . 'assets/backend/css/admin-menu.css' ) );
 			$this->enqueue_howto_css();
 		}
@@ -279,8 +293,7 @@ class Assets {
 			}
 		}
 		if ( $css_output ) {
-			$css_output = str_ireplace( '</style>', '', $css_output );
-			echo '<style id="oxi-iheu-late-css">' . $css_output . '</style>';
+			echo '<style id="oxi-iheu-late-css">' . \OXI_IMAGE_HOVER_PLUGINS\Page\Public_Render::safe_css( $css_output ) . '</style>';
 		}
 	}
 }

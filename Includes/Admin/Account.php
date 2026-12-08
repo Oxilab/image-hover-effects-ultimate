@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Brands the Freemius Account page.
+ * Brands the Freemius Account page, and keeps the quiet pages free of admin notices.
  *
  * Freemius renders this page from its own template, so nothing in the SDK
  * is edited. Its "templates/account.php" filter (meant for wrapping the
@@ -18,6 +18,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Account {
 
+    /**
+     * Plugin pages that show no admin notices at all (the Flipbox rule, 9.12.4).
+     *
+     * @since 9.12.4
+     */
+    const NO_NOTICE_PAGES = [
+        'oxi-image-hover-ultimate-account',
+        'oxi-image-hover-ultimate-affiliation',
+        'oxi-image-hover-ultimate-settings',
+        'image-hover-ultimate-getting-started',
+    ];
+
     public function __construct() {
         if ( ! function_exists( 'oxilab_iheu_v' ) ) {
             return;
@@ -27,6 +39,52 @@ class Account {
         $fs->add_filter( 'hide_account_tabs', '__return_true' );
         $fs->add_filter( 'templates/account.php', [ $this, 'wrap' ] );
         add_filter( 'admin_body_class', [ $this, 'body_class' ] );
+        // Runs just before WordPress prints admin notices.
+        add_action( 'in_admin_header', [ $this, 'hide_notices' ], 1000 );
+    }
+
+    /**
+     * The admin page that is open, from ?page=.
+     *
+     * @since 9.12.4
+     * @return string
+     */
+    public static function current_page() {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads which admin page is open.
+        return isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+    }
+
+    /**
+     * Whether the open page shows no admin notices: Account, Affiliation, Settings, Getting Started, and the
+     * editor (?effects=<type>&styleid=<id>, which shares the Image Hover page slug).
+     *
+     * @since 9.12.4
+     * @return bool
+     */
+    public static function is_quiet_page() {
+        $page = self::current_page();
+        if ( in_array( $page, self::NO_NOTICE_PAGES, true ) ) {
+            return true;
+        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads which admin page is open.
+        return 'oxi-image-hover-ultimate' === $page && ! empty( $_GET['effects'] ) && ! empty( $_GET['styleid'] );
+    }
+
+    /**
+     * No admin notices on Account, Affiliation, Settings, Getting Started and the editor: other plugins' banners
+     * and nags (and Freemius' own) only crowd these pages. Same rule as Flipbox 3.1.2.
+     *
+     * @since 9.12.4
+     * @return void
+     */
+    public function hide_notices() {
+        if ( ! self::is_quiet_page() ) {
+            return;
+        }
+        remove_all_actions( 'admin_notices' );
+        remove_all_actions( 'all_admin_notices' );
+        remove_all_actions( 'user_admin_notices' );
+        remove_all_actions( 'network_admin_notices' );
     }
 
     /**
@@ -37,10 +95,14 @@ class Account {
      * @return string
      */
     public function body_class( $classes ) {
-        $pages = [ 'oxi-image-hover-ultimate-account', 'image-hover-ultimate-getting-started' ];
+        $pages = [ 'oxi-image-hover-ultimate-account', 'oxi-image-hover-ultimate-affiliation', 'image-hover-ultimate-getting-started' ];
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        if ( isset( $_GET['page'] ) && in_array( $_GET['page'], $pages, true ) ) {
+        if ( in_array( self::current_page(), $pages, true ) ) {
             $classes .= ' oxi-iheu-menu-page';
+        }
+        // notices.css hides any notice these pages still get some other way.
+        if ( self::is_quiet_page() ) {
+            $classes .= ' oxi-iheu-no-notices';
         }
         return $classes;
     }

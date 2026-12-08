@@ -42,6 +42,13 @@ The readers handle all of them: `ImageApi::decode_rawdata()` (admin), `Public_Re
 (re-encodes items the modules can't decode, skips items nothing can decode). Keep these paths when changing save or
 render code.
 
+Converted rows can also hold a value a control can't use. The pre 9.3 General 2 conversion
+(`Modules/General/Render/Effects2::old_render()`) wrote `"100"` as the unit of `oxi-image-hover-underline-distance-lap-choices`
+until 9.12.4; a customer's 12 styles from 2019 all had it, and the editor never finished loading. Since 9.12.4 the slider and
+dimensions controls run every saved unit through `Sanitization::saved_unit()`, which falls back to the control's default
+unit when the saved one is not a range key, so such rows open without a database change; the first Save writes the real
+unit. A new control with units must keep using that helper.
+
 ## Options
 
 | Option | Values | Read by | Removed by |

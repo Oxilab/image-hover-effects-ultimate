@@ -691,6 +691,34 @@ trait Sanitization
 					<?php
 				}
 
+	/**
+	 * Return a unit that exists in the control's range.
+	 *
+	 * Rows saved by old versions can hold a unit that is not a range key
+	 * (the pre 9.3 General 2 conversion wrote "100"). Reading the range
+	 * with that key left min, max and step empty, and the editor JS then
+	 * stopped before it removed the loading spinner. Fall back to the
+	 * control's default unit, or to the first range key.
+	 *
+	 * @since 9.12.4
+	 *
+	 * @param mixed $unit The saved unit.
+	 * @param array $arg  The control arguments.
+	 * @return mixed The saved unit when valid, otherwise a valid one.
+	 */
+	public function saved_unit( $unit, array $arg ) {
+		if ( empty( $arg['range'] ) || ! is_array( $arg['range'] ) ) {
+			return $unit;
+		}
+		if ( is_scalar( $unit ) && array_key_exists( (string) $unit, $arg['range'] ) ) {
+			return $unit;
+		}
+		if ( isset( $arg['default']['unit'] ) && array_key_exists( (string) $arg['default']['unit'], $arg['range'] ) ) {
+			return $arg['default']['unit'];
+		}
+		return (string) array_key_first( $arg['range'] );
+	}
+
 				/*
                  * Image Hover Style Admin Panel Slider Input.
                  *
@@ -701,6 +729,7 @@ trait Sanitization
 				public function slider_admin_control($id, array $data = [], array $arg = [])
 				{
 					$unit = array_key_exists($id . '-choices', $data) ? $data[$id . '-choices'] : $arg['default']['unit'];
+					$unit = $this->saved_unit( $unit, $arg );
 					$size = array_key_exists($id . '-size', $data) ? $data[$id . '-size'] : $arg['default']['size'];
 					$retunvalue = array_key_exists('selector', $arg) ? htmlspecialchars(json_encode($arg['selector'])) : '';
 					if (array_key_exists('selector-data', $arg) && $arg['selector-data'] == TRUE && $arg['render'] == TRUE && $this->render_condition_control($id, $data, $arg)) :
@@ -756,7 +785,7 @@ trait Sanitization
 																																								echo esc_attr($arg['range'][$unit]['max']);
 																																								?>" step="<?php echo esc_attr($arg['range'][$unit]['step']); ?>" value="<?php echo esc_attr($size); ?>" default-value="<?php echo esc_attr($size); ?>" <?php
 																																																																if (array_key_exists($id . '-choices', $data)):
-																																																																	echo 'unit="' . esc_attr($data[$id . '-choices']) . '"';
+																																																																	echo 'unit="' . esc_attr( $unit ) . '"';
 																																																																endif;
 																																																																?> responsive="<?php echo esc_attr($arg['responsive']); ?>" retundata='<?php echo esc_attr($retunvalue); ?>'>
 						</div>
@@ -1112,6 +1141,7 @@ trait Sanitization
 				public function dimensions_admin_control($id, array $data = [], array $arg = [])
 				{
 					$unit = array_key_exists($id . '-choices', $data) ? $data[$id . '-choices'] : $arg['default']['unit'];
+					$unit = $this->saved_unit( $unit, $arg );
 					$top = array_key_exists($id . '-top', $data) ? $data[$id . '-top'] : $arg['default']['size'];
 					$bottom = array_key_exists($id . '-bottom', $data) ? $data[$id . '-bottom'] : $top;
 					$left = array_key_exists($id . '-left', $data) ? $data[$id . '-left'] : $top;
@@ -1160,7 +1190,7 @@ trait Sanitization
 					<?php
 						endif;
 					endif;
-					$unitvalue = array_key_exists($id . '-choices', $data) ? 'unit="' . $data[$id . '-choices'] . '"' : '';
+					$unitvalue = array_key_exists( $id . '-choices', $data ) ? 'unit="' . $unit . '"' : '';
 					?>
 					<div class="shortcode-form-control-input-wrapper">
 						<ul class="shortcode-form-control-dimensions">

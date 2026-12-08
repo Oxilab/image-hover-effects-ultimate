@@ -286,7 +286,11 @@ class Shortcode {
 						wp_die( esc_html__( 'You can only upload JSON files.', 'image-hover-effects-ultimate' ) );
 					}
 
-					$content = json_decode( file_get_contents( $tmp_name ), true );
+					if ( ! is_uploaded_file( $tmp_name ) ) {
+						wp_die( esc_html__( 'You can only upload JSON files.', 'image-hover-effects-ultimate' ) );
+					}
+
+					$content = json_decode( file_get_contents( $tmp_name ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- PHP's own upload, checked above.
 
 					if ( empty( $content ) || ! isset( $content['style'] ) || ! is_array( $content['style'] ) ) {
 						return new \WP_Error( 'file_error', esc_html__( 'Invalid content in file.', 'image-hover-effects-ultimate' ) );

@@ -962,6 +962,22 @@ abstract class Admin_Render
 				</div>
 			</div>
 		</div>
+		<!-- Delete item confirmation (9.12.4): the Settings page dialog, so it needs settings.css; the wrapper only carries the tokens. -->
+		<div class="oxi-iheu-settings oxi-iheu-editor-dialogs">
+			<div class="oxi-iheu-set-dialog" id="oxi-iheu-delete-item-dialog" hidden>
+				<div class="oxi-iheu-set-dialog-backdrop" data-oxi-iheu-close></div>
+				<div class="oxi-iheu-set-dialog-box" role="alertdialog" aria-modal="true" aria-labelledby="oxi-iheu-delete-item-title" aria-describedby="oxi-iheu-delete-item-desc">
+					<span class="oxi-iheu-set-dialog-icon dashicons dashicons-trash" aria-hidden="true"></span>
+					<h2 class="oxi-iheu-set-dialog-title" id="oxi-iheu-delete-item-title"><?php esc_html_e( 'Delete this item?', 'image-hover-effects-ultimate' ); ?></h2>
+					<p class="oxi-iheu-set-dialog-text" id="oxi-iheu-delete-item-desc"><?php esc_html_e( 'It is removed from this style for good, with its text and links. Every page that shows this shortcode changes right away.', 'image-hover-effects-ultimate' ); ?></p>
+					<p class="oxi-iheu-set-dialog-status" role="status" aria-live="polite" data-saving="<?php esc_attr_e( 'Deleting', 'image-hover-effects-ultimate' ); ?>" data-error="<?php esc_attr_e( 'Could not delete, try again.', 'image-hover-effects-ultimate' ); ?>"></p>
+					<div class="oxi-iheu-set-dialog-actions">
+						<button type="button" class="oxi-iheu-set-btn is-secondary" data-oxi-iheu-close><?php esc_html_e( 'Cancel', 'image-hover-effects-ultimate' ); ?></button>
+						<button type="button" class="oxi-iheu-set-btn is-danger-solid" id="oxi-iheu-delete-item-submit"><?php esc_html_e( 'Delete item', 'image-hover-effects-ultimate' ); ?></button>
+					</div>
+				</div>
+			</div>
+		</div>
 <?php
 	}
 

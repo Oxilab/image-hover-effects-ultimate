@@ -13,36 +13,7 @@
     flex: none;
 }
 
-/* "Is this your client's site?" banner */
-
-.oxi-iheu-account .fs-notice.fs-slug-oxi-image-hover-ultimate {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0 0 20px;
-    padding: 12px 16px;
-    font-size: 13px;
-    color: var(--iheu-ink-2);
-    background: var(--iheu-surface);
-    border: 1px solid var(--iheu-line);
-    border-left: 4px solid #2e90fa;
-    border-radius: 10px;
-    box-shadow: var(--iheu-shadow);
-}
-
-.oxi-iheu-account .fs-notice.fs-slug-oxi-image-hover-ultimate .fs-plugin-title {
-    display: none;
-}
-
-.oxi-iheu-account .fs-notice.fs-slug-oxi-image-hover-ultimate .fs-notice-body {
-    margin: 0;
-    padding: 0;
-}
-
-.oxi-iheu-account .fs-notice.fs-slug-oxi-image-hover-ultimate a {
-    font-weight: 600;
-    color: var(--iheu-brand-strong);
-}
+/* The Freemius notices on this page are styled by freemius-notice.css (9.12.4). */
 
 /* Layout: details on the left, billing and payments on the right */
 

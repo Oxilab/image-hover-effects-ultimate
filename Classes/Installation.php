@@ -24,24 +24,6 @@ class Installation {
     }
 
     /**
-     * Plugin fixed
-     *
-     * @since 9.3.0
-     */
-    public function fixed_data( $agr ) {
-        return hex2bin( $agr );
-    }
-
-    /**
-     * Plugin fixed debugging data
-     *
-     * @since 9.3.0
-     */
-    public function fixed_debug_data( $str ) {
-        return bin2hex( $str );
-    }
-
-    /**
      * Access plugin instance. You can create further instances by calling
      */
     public static function get_instance() {

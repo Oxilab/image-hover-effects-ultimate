@@ -181,7 +181,7 @@ class Effects2 extends Public_Render {
             'oxi-image-hover-heading-margin-lap-left' => 0,
             'oxi-image-hover-heading-margin-lap-choices' => 'px',
             'oxi-image-hover-underline-color' => $styledata[35],
-            'oxi-image-hover-underline-distance-lap-choices' => '100',
+            'oxi-image-hover-underline-distance-lap-choices' => 'px',
             'oxi-image-hover-underline-distance-lap-size' => $styledata[43],
             /////
             'oxi-image-hover-desc-typho-size-lap-size' => $styledata[47],
