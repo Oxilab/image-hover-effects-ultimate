@@ -49,6 +49,13 @@ dimensions controls run every saved unit through `Sanitization::saved_unit()`, w
 unit when the saved one is not a range key, so such rows open without a database change; the first Save writes the real
 unit. A new control with units must keep using that helper.
 
+Pre 9.3 rows (empty `rawdata`, the style as a `|` string in `css`, each item in the columns of its `_list` row) are converted by
+the module's `old_render()` on the first render, which writes the row and its items in the current shape. Since 9.11.9 the
+constructor ran `normalize_child_rawdata()` first, which drops every item without a decodable rawdata, so the conversion never
+saw the items and such a style lost all of them (found 2026-12-10 on the customer copy with a never converted row). Since 9.12.5
+`Public_Render::__construct()` hands the raw item rows to the old path and `render_converted_row()` renders the converted row in
+the same request (before, the first view was empty). Test: `security-tests/image-hover-effects-ultimate/old-format-row.php`.
+
 ## Options
 
 | Option | Values | Read by | Removed by |

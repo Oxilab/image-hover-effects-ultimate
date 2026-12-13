@@ -15,6 +15,7 @@
         iframeWindow: null,
         currentDevice: 'desktop',
         isIframeReady: false,
+        loadCount: 0, // how many times the preview document loaded (9.12.5, tests and reload detection)
         resizeObserver: null,
         styleCache: {
             desktop: '',
@@ -46,16 +47,18 @@
          */
         waitForIframeLoad: function() {
             const self = this;
-            
-            // Check if already loaded
-            if (this.iframe.contentDocument && this.iframe.contentDocument.readyState === 'complete') {
-                this.onIframeLoad();
-                return;
-            }
 
+            // The load listener stays bound for every load, also the reloads from reloadPreview() (9.12.5:
+            // before, an iframe that was already complete at init never got the listener, so the first reload,
+            // for example after Save, left isIframeReady false and the live preview dead until a page refresh).
             $(this.iframe).on('load', function() {
                 self.onIframeLoad();
             });
+
+            // Already loaded: the real preview document, not the empty one an iframe starts with.
+            if (this.iframe.contentDocument && this.iframe.contentDocument.readyState === 'complete' && this.iframe.contentDocument.getElementById('oxi-addons-preview-data')) {
+                this.onIframeLoad();
+            }
         },
 
         /**
@@ -65,7 +68,11 @@
             try {
                 this.iframeWindow = this.iframe.contentWindow;
                 this.iframeDoc = this.iframe.contentDocument || this.iframeWindow.document;
+                if (!this.iframeDoc || !this.iframeDoc.getElementById('oxi-addons-preview-data')) {
+                    return; // not the preview document (about:blank or an error page): wait for the next load
+                }
                 this.isIframeReady = true;
+                this.loadCount++;
 
                 this.applyIframeScrollbarStyles();
 

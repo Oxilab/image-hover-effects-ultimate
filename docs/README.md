@@ -25,13 +25,13 @@ tables (`image_hover_ultimate_style`, `image_hover_ultimate_list`); the Flipbox 
 | --- | --- |
 | Any code change, bug fix, security fix, new feature | [rules/coding.md](rules/coding.md), then [code/](code/) |
 | Release, version, changelog, readme.txt | [rules/coding.md](rules/coding.md) (Release section) |
-| Screenshots for a doc on oxilab.dev | [rules/screenshots-docs.md](rules/screenshots-docs.md) |
+| Write, check or update a doc, publish it, SEO with Rank Math (each doc gets its screenshots and its video in the same pass) | [rules/doc-pass-checklist.md](rules/doc-pass-checklist.md) (every rule on one page, go through it for every doc), [rules/docs-publishing-seo.md](rules/docs-publishing-seo.md), then [rules/screenshots-docs.md](rules/screenshots-docs.md) and [rules/video-tutorial.md](rules/video-tutorial.md) (Doc videos) |
+| Screenshots for a doc on oxilab.dev | [rules/doc-pass-checklist.md](rules/doc-pass-checklist.md), then [rules/screenshots-docs.md](rules/screenshots-docs.md) |
 | Screenshots for the WordPress.org plugin page | [rules/screenshots-wporg.md](rules/screenshots-wporg.md) |
-| Write or update a doc, publish it, SEO with Rank Math | [rules/docs-publishing-seo.md](rules/docs-publishing-seo.md) |
 | Blog post (SEO, AEO, GEO, Rank Math 80+, hook, tags, images) | [rules/keyword-research.md](rules/keyword-research.md) first, then [rules/blog-posts.md](rules/blog-posts.md) and [rules/docs-publishing-seo.md](rules/docs-publishing-seo.md) for the Rank Math facts |
 | Keyword research (volume, difficulty, competitors, money keywords) | [rules/keyword-research.md](rules/keyword-research.md), [marketing/keyword-map.md](marketing/keyword-map.md) |
 | Any video | [rules/video-common.md](rules/video-common.md) plus one of the three below |
-| Tutorial video (YouTube, how to use) | [rules/video-tutorial.md](rules/video-tutorial.md) |
+| Tutorial video (YouTube, how to use), including the video of a doc | [rules/video-tutorial.md](rules/video-tutorial.md); for a doc's video also [rules/doc-pass-checklist.md](rules/doc-pass-checklist.md) |
 | Explainer or launch video (what it is, why use it) | [rules/video-explainer.md](rules/video-explainer.md) |
 | Ad video for Facebook and Instagram, TikTok or Google Ads | [rules/video-ads.md](rules/video-ads.md) |
 | Support reply to a customer | [rules/00-general.md](rules/00-general.md) (Support replies) and the code docs |
@@ -47,11 +47,12 @@ docs/
 │   ├── screenshots-docs.md   screenshots inside oxilab.dev docs
 │   ├── screenshots-wporg.md  WordPress.org screenshot set
 │   ├── docs-publishing-seo.md writing docs, publishing them, Rank Math SEO
+│   ├── doc-pass-checklist.md every rule for a doc, its screenshots and its video, on one page
 │   ├── keyword-research.md   keyword data (volume, difficulty, CPC, intent), competitors, money keywords
 │   ├── blog-posts.md         blog posts: hook, SEO, AEO, GEO, tags, featured and inside images
 │   ├── video-common.md       rules shared by every video (every video opens with a hook)
-│   ├── video-tutorial.md     tutorial videos (the Image Hover v3 method)
-│   ├── video-explainer.md    explainer and launch videos (Shop Manager method)
+│   ├── video-tutorial.md     tutorial videos (the v3 method) and one video per doc
+│   ├── video-explainer.md    explainer and launch videos
 │   └── video-ads.md          Facebook, Instagram, TikTok and Google Ads videos
 ├── marketing/                keyword-map.md (every targeted keyword and its page), data/ (raw exports)
 └── code/                     how the plugin is built

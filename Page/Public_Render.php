@@ -167,6 +167,14 @@ class Public_Render {
         $this->public_css();
         $this->render();
 
+        // The style's Google Fonts are queued here, before the direct output below, so an Elementor canvas render
+        // (AJAX, no wp_footer) prints their links too; before, the canvas showed a fallback font.
+        $admin_css = ( null === $this->CSSDATA || '' === $this->CSSDATA ) && 'admin' === $this->admin;
+        if ( ! $admin_css ) {
+            $fonts = isset( $this->dbdata['font_family'] ) && '' !== $this->dbdata['font_family'] ? $this->dbdata['font_family'] : '[]';
+            $this->font_familly_validation( json_decode( $fonts, true ) );
+        }
+
         // Output any newly-enqueued CSS/JS files as direct <link>/<script> tags.
         if ( $is_direct_output ) {
             $new_styles  = array_diff( wp_styles()->queue, $styles_before );
@@ -200,7 +208,7 @@ class Public_Render {
         $inlinecss = $this->inline_public_css() . $this->inline_css . $this->style['image-hover-custom-css'];
         $inlinejs   = $this->inline_public_jquery();
 
-        if ( $this->CSSDATA == '' && $this->admin == 'admin' ) {
+        if ( $admin_css ) {
             $name  = explode( '-', $this->dbdata['style_name'] );
             $cls   = '\OXI_IMAGE_HOVER_PLUGINS\Modules\\' . ucfirst( $name[0] ) . '\Admin\\Effects' . ( isset( $name[1] ) ? $name[1] : '' );
             if ( class_exists( $cls ) ) {
@@ -208,7 +216,6 @@ class Public_Render {
                 $inlinecss .= $CLASS->inline_template_css_render( $this->style );
             }
         } else {
-            $this->font_familly_validation( json_decode( ( $this->dbdata['font_family'] != '' ? $this->dbdata['font_family'] : '[]' ), true ) );
             $inlinecss .= $this->CSSDATA;
         }
 
@@ -367,6 +374,29 @@ class Public_Render {
      */
     public function old_render() {
         echo '';
+    }
+
+    /**
+     * After old_render() converted a pre 9.3 row, render it in the same request (9.12.5).
+     *
+     * The conversion only writes the row and its items; before, the first view of such a style was empty and the
+     * next one showed it. Re-reads the row, and when the conversion gave it a rawdata, loads it like a current row.
+     *
+     * @return void
+     */
+    public function render_converted_row() {
+        if ( ! is_array( $this->dbdata ) || ! array_key_exists( 'id', $this->dbdata ) || ! $this->wpdb ) {
+            return;
+        }
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the table name comes from $wpdb->prefix through esc_sql().
+        $fresh = $this->wpdb->get_row( $this->wpdb->prepare( 'SELECT * FROM ' . esc_sql( $this->parent_table ) . ' WHERE id = %d', $this->oxiid ), ARRAY_A );
+        if ( ! is_array( $fresh ) || empty( $fresh['rawdata'] ) ) {
+            return;
+        }
+        $this->dbdata = $fresh;
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the table name comes from $wpdb->prefix through esc_sql().
+        $this->child = $this->normalize_child_rawdata( (array) $this->wpdb->get_results( $this->wpdb->prepare( 'SELECT * FROM ' . esc_sql( $this->child_table ) . ' WHERE styleid = %d ORDER BY id ASC', $this->oxiid ), ARRAY_A ) );
+        $this->loader();
     }
 
     /**
@@ -821,7 +851,6 @@ class Public_Render {
         if ( count( $dbdata ) > 0 ) :
             global $wpdb;
             $this->dbdata = $dbdata;
-            $this->child = $this->normalize_child_rawdata( $child );
             $this->admin = $admin;
             $this->wpdb = $wpdb;
             $this->parent_table = $this->wpdb->prefix . 'image_hover_ultimate_style';
@@ -833,9 +862,16 @@ class Public_Render {
                 $this->oxiid = wp_rand( 100000, 200000 );
             endif;
             if ( ! empty( $dbdata['rawdata'] ) ) :
+                $this->child = $this->normalize_child_rawdata( $child );
                 $this->loader();
             else :
+                // A pre 9.3 row: the style is a "|" string in css and each item sits in the columns of its row, with
+                // an empty rawdata. old_render() of the module converts both from those columns and writes the row
+                // and its items in the current shape, so the items must reach it as they are (9.12.5: before, the
+                // normaliser dropped every item with an empty rawdata first, and such a style lost all its items).
+                $this->child = $child;
                 $this->old_loader();
+                $this->render_converted_row();
             endif;
         endif;
     }

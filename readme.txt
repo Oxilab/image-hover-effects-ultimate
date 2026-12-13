@@ -4,7 +4,7 @@ Tags: image hover effects, css3 effects, image hover animation, image gallery, p
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 9.12.4
+Stable tag: 9.12.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -194,6 +194,17 @@ The free version gives you access to all 10 modules and hundreds of layouts. Pro
 ---
 
 == Changelog ==
+
+= 9.12.5 =
+* ✨ Improvement: Every setting now shows in the live preview as you change it; nothing is stored until you click Save.
+* ✨ Improvement: Save, rename, reorder, item and delete results in the editor show as a small toast instead of a popup.
+* 🐛 Fix: The editor's live preview no longer stops updating after Save or a preview reload.
+* 🐛 Fix: Styles saved before version 9.3 and not opened since show their images again (broken since 9.11.9).
+* 🐛 Fix: The editor preview, the Image Hover Effects block and the Elementor widget show the style's Google Fonts instead of a fallback font.
+* 🐛 Fix: The plugin activates even when another plugin ships its own copy of the Freemius SDK ("Call to undefined function fs_dynamic_init").
+* 🐛 Fix: Lightbox 1's popup shows its Light Settings background and its Heading & Details Style colors again (lost in 9.10.6).
+* 🐛 Fix: The editor hides sections that belong to another choice again, such as Heading Underline while the underline is off.
+* 🐛 Fix: The Heading Underline switch is spelled correctly (it read "Haading Underline").
 
 = 9.12.4 =
 * 🐛 Fix: Styles created before version 9.3 open in the editor again (the loading spinner no longer stays).

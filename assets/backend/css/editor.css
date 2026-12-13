@@ -176,6 +176,12 @@ body.oxi-iheu-editor .oxi-addons-style-left .oxi-addons-item-form {
     border-radius: 12px;
 }
 
+/* A section whose condition is not met stays hidden (9.12.5: the card's display above overrode the hidden class
+   since 9.12.1, so for example Lightbox showed the Button and Icon sections with Show Clickable Box on Image). */
+body.oxi-iheu-editor .oxi-addons-style-left .oxi-addons-content-div.shortcode-addons-hidden-control {
+    display: none;
+}
+
 body.oxi-iheu-editor .oxi-addons-style-left .oxi-addons-content-div .oxi-head,
 body.oxi-iheu-editor .oxi-addons-style-left .oxi-addons-item-form-heading {
     padding: 0 40px 0 14px;
@@ -929,4 +935,118 @@ body.oxi-iheu-editor .oxi-iheu-editor-dialogs {
     max-width: none;
     margin: 0;
     padding: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Toast (9.12.5): save, rename, rearrange and delete results, errors, and
+ * "shows after you save" hints. The Flipbox editor toast in this plugin's
+ * colours; the markup is printed by Page\Admin_Render::render().
+ * ------------------------------------------------------------------------- */
+
+body.oxi-iheu-editor .oxi-iheu-ed-toast[hidden] {
+    display: none !important;
+}
+
+body.oxi-iheu-editor .oxi-iheu-ed-toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 100060;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: min(380px, calc(100vw - 32px));
+    padding: 12px 12px 12px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--iheu-ink);
+    background: var(--iheu-surface);
+    border: 1px solid var(--iheu-line);
+    border-left: 4px solid var(--iheu-brand);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px -8px rgba(16, 24, 40, 0.25);
+    box-sizing: border-box;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+body.oxi-iheu-editor .oxi-iheu-ed-toast.is-in {
+    opacity: 1;
+    transform: none;
+}
+
+body.oxi-iheu-editor .oxi-iheu-ed-toast-icon {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    font-size: 14px;
+    line-height: 22px;
+    text-align: center;
+    color: var(--iheu-brand-strong);
+    background: var(--iheu-brand-soft);
+    border-radius: 50%;
+}
+
+body.oxi-iheu-editor .oxi-iheu-ed-toast-icon::before {
+    content: "\f147";
+    font-size: 18px;
+    line-height: 22px;
+}
+
+body.oxi-iheu-editor .oxi-iheu-ed-toast-text {
+    flex: 1 1 auto;
+    padding-top: 1px;
+}
+
+body.oxi-iheu-editor .oxi-iheu-ed-toast-text strong {
+    color: var(--iheu-ink);
+}
+
+body.oxi-iheu-editor .oxi-iheu-ed-toast-close {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    color: var(--iheu-ink-3);
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+body.oxi-iheu-editor .oxi-iheu-ed-toast-close:hover,
+body.oxi-iheu-editor .oxi-iheu-ed-toast-close:focus {
+    color: var(--iheu-ink);
+    background: #f2f4f7;
+    outline: none;
+}
+
+body.oxi-iheu-editor .oxi-iheu-ed-toast.is-error {
+    border-left-color: #d92d20;
+}
+
+body.oxi-iheu-editor .oxi-iheu-ed-toast.is-error .oxi-iheu-ed-toast-icon {
+    color: #b42318;
+    background: #fef3f2;
+}
+
+body.oxi-iheu-editor .oxi-iheu-ed-toast.is-error .oxi-iheu-ed-toast-icon::before {
+    content: "\f534";
+    font-size: 16px;
+}
+
+body.oxi-iheu-editor .oxi-iheu-ed-toast.is-info .oxi-iheu-ed-toast-icon::before {
+    content: "\f348";
+    font-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.oxi-iheu-editor .oxi-iheu-ed-toast {
+        transition: none;
+    }
 }

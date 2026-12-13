@@ -18,6 +18,7 @@ The rules that matter most:
 - No em or en dashes anywhere. English, for an international audience.
 - Never bump the version unless Richard asks. A version with a git tag is released.
 - One item first, Richard approves, then the rest. Nothing goes live without his go.
+- A doc, its screenshots or its video: go through `docs/rules/doc-pass-checklist.md` item by item, every time.
 - No personal data or license keys in any screenshot or video; real data only.
 - One plain Bash command per call; tools live in project folders, not only in the scratchpad.
 

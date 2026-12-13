@@ -1,7 +1,6 @@
 # General rules (read first, every task)
 
-These come from Richard's own corrections across the Image Hover, Product Layouts, Shop Manager, Flipbox and
-ThankRedirect work. They apply to every job: code, docs, screenshots, videos and replies.
+These come from Richard's own corrections. They apply to every job: code, docs, screenshots, videos and replies.
 
 ## 1. Never break a site
 
@@ -49,7 +48,8 @@ chats in Banglish; that says nothing about the audience. Never offer Bangla or B
 - Never bump the version (plugin header and `OXI_IMAGE_HOVER_PLUGIN_VERSION` in `index.php`, readme `Stable tag`)
   unless Richard asks.
 - Add changelog lines to the **top** version section in `readme.txt` only while that version is unreleased. A version
-  is released when its git tag exists (`git -C <plugin> tag`); 9.12.1 is released. If the top section is released,
+  is released when its git tag exists (`git -C <plugin> tag`); 9.12.5 is released (tag `v9.12.5`, 2026-12-13; it
+  reaches WordPress.org when Richard publishes its GitHub Release). If the top section is released,
   ask Richard before starting a new one.
 - Changelog line format of this plugin: `* 🔒 Security: ...`, `* 🐛 Fix: ...`, `* ✨ Improvement: ...`, `* 🆕 New: ...`,
   one sentence a site owner understands, `:` after the label, no dashes.
@@ -60,8 +60,11 @@ chats in Banglish; that says nothing about the audience. Never offer Bangla or B
 - For any set (screenshots, docs, videos): make **one**, show it, wait for Richard's word, then do the rest.
 - Docs: understand, plan, then one page at a time: brief, Richard says YES, write, publish only when told
   ([docs-publishing-seo.md](docs-publishing-seo.md)). Exception (Richard, 2026-10-18): fixing the live docs so they
-  match the plugin, removing duplicate docs and modifying the rest needs no brief or YES per doc.
-- Nothing reaches the plugin's `.wordpress-org/` folder, the live site, WordPress.org or YouTube before he approves.
+  match the plugin and modifying them needs no brief or YES per doc; going live still waits for his word.
+- A doc, its screenshots or its video: go through [doc-pass-checklist.md](doc-pass-checklist.md) item by item.
+- Once Richard has given a go for a list (docs, videos, a multi-part plan), do the whole list, one item after another.
+- Nothing reaches the plugin's `.wordpress-org/` folder, the live site, R2, WordPress.org or YouTube before he
+  approves.
 
 ## 8. Outward actions need a clear go
 
@@ -105,18 +108,28 @@ Anything created for a test or a capture is named so it can be found ("EDITOR TE
 state file, and removed afterwards by id **and** name. Back up any real row before changing it and confirm it is
 identical afterwards.
 
+- **Writes to site data** (for a doc, a screenshot or a video take): only what the doc or the script names, every
+  change recorded with an undo file, put back after the take and checked identical. Say in QA.md or the report what
+  was written and how it was undone.
+- **Only Image Hover's own data**: the tables `image_hover_ultimate_style` and `image_hover_ultimate_list`, and in
+  the shared `oxi_div_import` table only this plugin's `<module>-ultimate` rows; never the rows of the Flipbox plugin
+  or other Oxilab plugins ([../code/database.md](../code/database.md)).
+- **Never reset oxilab.test** or Richard's own settings, and never uninstall the plugin there. A fresh site (an
+  install or first run) is a throwaway WordPress Playground ([video-tutorial.md](video-tutorial.md), Doc videos).
+
 ## 14. Tooling habits
 
 - One plain Bash command per call, absolute paths, no `cd ... &&` chains (they trigger permission popups). Put
   multi-step logic in a script file and run it.
-- Pipelines and tools live in a project folder, never only in the session scratchpad (it gets cleared; the first Shop
-  Manager screenshot pipeline was lost that way).
+- Pipelines and tools live in a project folder, never only in the session scratchpad (it gets cleared; a screenshot
+  pipeline was once lost that way).
 - Secrets live in `/Users/richard/Local Sites/oxilab/oxilab-mcp-server/.env` (moved there by Richard, 2026-10-16):
-  `elevenlabdapi` (ElevenLabs), `claudeflareapi` (Cloudflare), plus the WordPress app password. Scripts read a value
-  at runtime; never print, copy or commit them, and list only variable names when checking the file. The old
-  `elevenlabdapi.txt` is gone, but `image-hover-tutorial-video/scripts/el-key.mjs` still reads it: point it at the
-  `.env` value before the next voice job. On 2026-10-16 the `claudeflareapi` token was rejected by Cloudflare as
-  invalid: Cloudflare changes go through Richard's dashboard until he adds a new token.
+  `elevenlabdapi` (ElevenLabs), `R2_*` and `CF_*` (the R2 bucket and the CDN cache purge, used by
+  `tools/r2/r2.mjs`), `YOUTUBE_*` (used by `tools/youtube/yt.mjs`), plus the WordPress app password (variable names
+  checked 2026-12-10). Scripts read a value at runtime; never print, copy or commit them, and list only variable
+  names when checking the file. The old `elevenlabdapi.txt` is gone, but
+  `image-hover-tutorial-video/scripts/el-key.mjs` still reads it: point it at the `.env` value before the next voice
+  job.
 
 ## 15. The local site
 

@@ -501,7 +501,7 @@ class Modules extends Admin_Render
 			'oxi-image-flip-front-heading-underline',
 			$this->style,
 			[
-				'label' => esc_html__('Haading Underline', 'image-hover-effects-ultimate'),
+				'label' => esc_html__( 'Heading Underline', 'image-hover-effects-ultimate' ),
 				'type' => Controls::CHOOSE,
 				'operator' => Controls::OPERATOR_TEXT,
 				'default' => '',
@@ -593,7 +593,7 @@ class Modules extends Admin_Render
 		$this->start_controls_section(
 			'oxi-image-hover-head-underline',
 			[
-				'label' => esc_html__('Heading Underline', 'image-hover-effects-ultimate'),
+				'label' => esc_html__( 'Heading Underline', 'image-hover-effects-ultimate' ),
 				'showing' => false,
 				'condition' => [
 					'oxi-image-flip-front-heading-underline' => 'oxi-image-hover-heading-underline',
@@ -1225,7 +1225,7 @@ class Modules extends Admin_Render
 			'oxi-image-flip-back-heading-underline',
 			$this->style,
 			[
-				'label' => esc_html__('Haading Underline', 'image-hover-effects-ultimate'),
+				'label' => esc_html__( 'Heading Underline', 'image-hover-effects-ultimate' ),
 				'type' => Controls::CHOOSE,
 				'operator' => Controls::OPERATOR_TEXT,
 				'default' => '',
@@ -1369,7 +1369,7 @@ class Modules extends Admin_Render
 		$this->start_controls_section(
 			'oxi-image-flip-back-head-underline',
 			[
-				'label' => esc_html__('Heading Underline', 'image-hover-effects-ultimate'),
+				'label' => esc_html__( 'Heading Underline', 'image-hover-effects-ultimate' ),
 				'showing' => false,
 				'condition' => [
 					'oxi-image-flip-back-heading-underline' => 'oxi-image-hover-heading-underline',

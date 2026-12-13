@@ -4,7 +4,7 @@
  * Plugin Name:       Image Hover Effects Ultimate
  * Plugin URI:        https://oxilab.dev
  * Description:       Create Awesome Image Hover Effects as Image Gallery, Lightbox, Comparison and Magnifier with Impressive, Lightweight, Responsive Image Hover Effects Ultimate. Use 500+ modern and elegant CSS hover effects and animations.
- * Version:           9.12.4
+ * Version:           9.12.5
  * Author:            Oxilab
  * Author URI:        https://oxilab.dev
  * Text Domain:       image-hover-effects-ultimate
@@ -24,6 +24,25 @@ if (! defined('ABSPATH')) {
  * @since 9.3.0
  */
 require_once __DIR__ . '/vendor/autoload.php';
+
+/*
+ * The Freemius SDK comes in through Composer's "files" autoload above.
+ * Composer skips a file whose id another plugin's autoloader registered
+ * first (the id is the same in every plugin that installs
+ * freemius/wordpress-sdk), so when another plugin ships the SDK through
+ * Composer too, this plugin's copy is never read. Usually that other copy
+ * defines the SDK functions; when it does not (a prefixed or stripped copy,
+ * or an unrelated class named Freemius), activation died with "Call to
+ * undefined function fs_dynamic_init()" (Flipbox customer report,
+ * 2026-12-08). Load the SDK directly in that case: start.php is written to
+ * be included by every Freemius plugin and returns at once when the SDK is
+ * already loaded.
+ *
+ * @since 9.12.5
+ */
+if ( ! function_exists( 'fs_dynamic_init' ) && file_exists( __DIR__ . '/vendor/freemius/wordpress-sdk/start.php' ) ) {
+	require_once __DIR__ . '/vendor/freemius/wordpress-sdk/start.php';
+}
 
 
 if (! function_exists('oxilab_iheu_v')) {
@@ -179,7 +198,7 @@ if (! class_exists('Oxilab_Imagehover')) {
 			define('OXI_IMAGE_HOVER_BASENAME', plugin_basename(__FILE__));
 			define('OXI_IMAGE_HOVER_PATH', plugin_dir_path(__FILE__));
 			define('OXI_IMAGE_HOVER_URL', plugins_url('/', __FILE__));
-			define( 'OXI_IMAGE_HOVER_PLUGIN_VERSION', '9.12.4' );
+			define( 'OXI_IMAGE_HOVER_PLUGIN_VERSION', '9.12.5' );
 			define('OXI_IMAGE_HOVER_TEXTDOMAIN', 'image-hover-effects-ultimate');
 		}
 

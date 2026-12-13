@@ -1,12 +1,24 @@
 name: Deploy to WordPress.org
 on:
-  push:
-    tags:
-    - "*"
+  # Deploy only when a GitHub Release is published, not when the tag is pushed.
+  # Pushing the tag is the first half of cutting a release; this way the tag can
+  # exist, and be corrected or deleted, without anything reaching
+  # WordPress.org until the release is deliberately published from GitHub.
+  #
+  # A draft release fires nothing; it fires when you hit Publish. Editing an
+  # already-published release does not re-run this either, because only the
+  # `published` type is listened for.
+  release:
+    types: [published]
 jobs:
   tag:
     name: New tag
     runs-on: ubuntu-latest
+    # A pre-release is a deliberate publish too, but WordPress.org has no
+    # concept of one: whatever lands there becomes the version every store
+    # updates to. Mark a release as a pre-release to tag it on GitHub without
+    # shipping it. Drop this line if you would rather pre-releases deploy.
+    if: github.event.release.prerelease == false
     steps:
     - uses: actions/checkout@main
     - name: Install SVN ( Subversion )

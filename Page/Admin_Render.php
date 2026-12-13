@@ -926,6 +926,7 @@ abstract class Admin_Render
 									<div id="oxi-preview-wrapper" class="oxi-preview-wrapper" data-device="desktop">
 										<iframe
 											id="oxi-preview-iframe"
+											name="oxi-preview-iframe"
 											class="oxi-preview-iframe"
 											src="<?php echo esc_url( admin_url( 'admin-ajax.php?action=oxi_image_hover_preview_frame&styleid=' . (int) $this->oxiid . '&_wpnonce=' . wp_create_nonce( 'image_hover_ultimate' ) . '&t=' . time() ) ); ?>"
 											frameborder="0"
@@ -944,23 +945,20 @@ abstract class Admin_Render
 							<?php $this->allowed_html_sanitize($this->repeater); ?>
 						</div>
 					</div>
-					<div id="OXIAADDONSCHANGEDPOPUP" class="modal fade">
-						<div class="modal-dialog modal-confirm  bounceIn ">
-							<div class="modal-content">
-								<div class="modal-header">
-									<div class="icon-box">
-
-									</div>
-								</div>
-								<div class="modal-body text-center">
-									<h4></h4>
-									<p></p>
-								</div>
-							</div>
-						</div>
-					</div>
 				</div>
 			</div>
+		</div>
+		<!-- Editor toast (9.12.5): save, rename, rearrange and delete results, errors, and hints for settings that show after Save. -->
+		<div class="oxi-iheu-ed-toast" id="oxi-iheu-ed-toast" role="status" aria-live="polite" hidden
+			data-saved="<?php esc_attr_e( 'Saved. The preview shows your changes.', 'image-hover-effects-ultimate' ); ?>"
+			data-item="<?php esc_attr_e( 'Item saved.', 'image-hover-effects-ultimate' ); ?>"
+			data-renamed="<?php esc_attr_e( 'Name saved.', 'image-hover-effects-ultimate' ); ?>"
+			data-rearranged="<?php esc_attr_e( 'New order saved.', 'image-hover-effects-ultimate' ); ?>"
+			data-deleted="<?php esc_attr_e( 'Item deleted.', 'image-hover-effects-ultimate' ); ?>"
+			data-error="<?php esc_attr_e( 'Not saved. Please try again.', 'image-hover-effects-ultimate' ); ?>">
+			<span class="oxi-iheu-ed-toast-icon dashicons" aria-hidden="true"></span>
+			<span class="oxi-iheu-ed-toast-text"></span>
+			<button type="button" class="oxi-iheu-ed-toast-close" aria-label="<?php esc_attr_e( 'Dismiss', 'image-hover-effects-ultimate' ); ?>"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>
 		</div>
 		<!-- Delete item confirmation (9.12.4): the Settings page dialog, so it needs settings.css; the wrapper only carries the tokens. -->
 		<div class="oxi-iheu-settings oxi-iheu-editor-dialogs">

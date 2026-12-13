@@ -150,6 +150,30 @@ class Effects1 extends Public_Render {
     }
 
     /**
+     * The popup's own colors (9.12.5). Light Settings and Heading & Details Style were written for the old lightGallery
+     * popup (.lg, .lg-sub-html) and stopped showing when it became GLightbox in 9.10.6. The popup gets the style's
+     * class again on open (inline_public_jquery()), so the heading and description colors apply, and the two
+     * backgrounds are mapped here from the saved values, so styles saved before work without a new Save.
+     *
+     * @return string
+     */
+    public function inline_public_css() {
+        $popup = '.glightbox-container.oxi_addons_light_box_overlay_' . (int) $this->oxiid;
+        $map   = [
+            'oxi_image_light_box_bg_light_box'       => ' .goverlay',
+            'oxi_image_light_box_bg_heading_details' => ' .gslide-description',
+        ];
+        $css   = '';
+        foreach ( $map as $key => $target ) {
+            $color = isset( $this->style[ $key ] ) && is_string( $this->style[ $key ] ) ? trim( $this->style[ $key ] ) : '';
+            if ( preg_match( '/^(#[0-9a-fA-F]{3,8}|rgba?\(\s*[0-9.]+%?\s*,\s*[0-9.]+%?\s*,\s*[0-9.]+%?\s*(,\s*[0-9.]+\s*)?\))$/', $color ) ) {
+                $css .= $popup . $target . '{background:' . $color . ';}';
+            }
+        }
+        return $css;
+    }
+
+    /**
      * Inline initialization for LightGallery
      *
      * @return string
@@ -169,6 +193,7 @@ class Effects1 extends Public_Render {
                     description: captionEl ? captionEl.innerHTML : ""
                 }];
                 var lightbox = GLightbox({ elements: elements, touchNavigation: true, loop: true });
+                lightbox.on("open", function(){ if (lightbox.modal) { lightbox.modal.classList.add("oxi_addons_light_box_overlay_' . esc_js( (string) (int) $this->oxiid ) . '"); } });
                 $a.on("click", function(e){ e.preventDefault(); lightbox.open(); });
             });';
         }

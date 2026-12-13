@@ -1,15 +1,16 @@
 # Videos: rules for every video
 
 Applies to tutorials ([video-tutorial.md](video-tutorial.md)), explainers ([video-explainer.md](video-explainer.md))
-and ads ([video-ads.md](video-ads.md)). Built from the Image Hover tutorial (three rounds, v3 approved 2026-10-14), the
-Flipbox tutorial (2026-10-09) and the Shop Manager launch video and feature tour (2026-10-03/04), where Richard set
-each rule.
+and ads ([video-ads.md](video-ads.md)). Richard set each rule; the Image Hover tutorial took three rounds (v3
+approved 2026-10-14). A doc's video also goes through [doc-pass-checklist.md](doc-pass-checklist.md) (V1 to V19).
 
 ## Where the project lives
 
 - One Remotion project per video at `/Users/richard/Local Sites/oxilab/image-hover-<kind>-video/` (never inside the
   plugin, never only in the scratchpad). The tutorial project already exists:
-  `/Users/richard/Local Sites/oxilab/image-hover-tutorial-video/`.
+  `/Users/richard/Local Sites/oxilab/image-hover-tutorial-video/`. Doc videos have one project for all docs,
+  `/Users/richard/Local Sites/oxilab/image-hover-doc-videos/` (not built yet; how to build it:
+  [video-tutorial.md](video-tutorial.md), Doc videos).
 - Start from the closest pipeline: that tutorial project for tutorials,
   `/Users/richard/Local Sites/oxilab/shop-manager-launch-video/` for explainers and launch videos. Read the project's
   `README.md` first; it lists every script and command.
@@ -63,11 +64,11 @@ Rules for the hook:
 | Gradient | `#FF6B98` → `#EE326E` for highlighted words and pills |
 | Text | Ink `#101828`, muted `#475467` |
 | Dark stage (thumbnails, ads) | The WordPress.org stage: `#33104a → #150722` with magenta, pink and coral glows ([screenshots-wporg.md](screenshots-wporg.md)) |
-| Pointing (rings, arrows) | Amber `#ffb020` in stills; in videos follow the v3 tutorial's own click highlight |
-| Logo | `image/logo.png` (mark), `.wordpress-org/icon-256x256.png`, wordmark "Image Hover" plus "Effects Ultimate" |
+| Doc video frame and thumbnail | The doc screenshot backdrop: `#2e0f44` to `#140620` with pink, magenta and coral glows (`scripts/docs/frame.mjs`, [screenshots-docs.md](screenshots-docs.md)) |
+| Pointing (rings, arrows) | Amber `#ffb020` in stills and in doc videos (marks, highlights, the thumbnail accent); the v3 tutorial used its own click highlight |
+| Logo | `image/logo.png` (mark), `.wordpress-org/icon-256x256.png`, wordmark "Image Hover" plus "Effects Ultimate"; the logo pill of the WordPress.org set (`scripts/wporg/frame.mjs`) |
 
-One brand accent only (pink), never a second "pain" color for problem scenes (Shop Manager rule, applied to every
-Oxilab video).
+One brand accent only (pink), never a second "pain" color for problem scenes.
 
 ## Capture (real UI only)
 
@@ -79,12 +80,15 @@ Oxilab video).
 - A scanner checks every captured state and **fails** on: any non example.com email, phone numbers, `sk_`/`pk_`
   keys, any user identity string (whole words), license keys, placeholder copy (lorem, ipsum, "Far far away", "Now
   Its Working Free"), and the words free, pro, premium, upgrade, license, pricing, buy, purchase
-  (`scripts/privacy-check.mjs`). Template pages may show the plugin's own sample text only where a rule allows it,
-  with the reason written down.
+  (`scripts/privacy-check.mjs`). Template and demo pages may show the plugin's own sample text only where a rule
+  allows it, with the reason written down. A hover caption at rest and a turned-away Flipbox Effects back face are
+  hidden text, so the scan skips them with opacity and `elementFromPoint` hit tests (`scripts/rec/lib.mjs`).
 - Real hovers and transitions, frame-stepped (`scripts/rec/shot.mjs`: `document.getAnimations()` paused and seeked at
-  60 fps). Native select lists don't render headless: draw the real options under the field (Flipbox `openList()`).
-- Writes: explainers never write data while recording (block write requests, show the filled form, cut). Tutorials
-  may create one item on camera when the story needs it, with a cleanup script that restores the site.
+  60 fps). Native select lists don't render headless: draw the real options under the field (`vlib.openList()`).
+- Writes: explainers and ads never write data while recording (block write requests, show the filled form, cut).
+  Tutorials press every button the voice explains and show its result, then put the site back
+  ([video-tutorial.md](video-tutorial.md), "every button the voice explains is pressed"; cleanup scripts in
+  `scripts/db/`, [00-general.md](00-general.md) rule 13); only Image Hover's own rows are touched.
 
 ## Voice, sync and clicks
 
@@ -95,15 +99,20 @@ Oxilab video).
   voice: **Jesse** `sXcl1NoQHcU7NRh6Na5D`, speed 1.0 to 1.1. On 2026-10-16 Claude gave Richard 19 alternative voices
   to listen to (`/Users/richard/Local Sites/oxilab/voice-samples/previews/`); if he picks others, write them here.
 - **The screen shows what the voice says, when it says it.** Every action is anchored to its word
-  (`at: 'word'`); the timeline builder writes `sync-report.json`. Accept only: worst lag about 0.6 s, no silent tail
-  over 2 s where the screen keeps working after the voice stopped.
-- Every click lands on the real button (DOM-measured target, `click-check.mjs`), with a click sound.
+  (`at: 'word'`); the timeline builder writes `sync-report.json`. No silent tail over 2 s where the screen keeps
+  working after the voice stopped. Tutorials and doc videos: the action starts within 0.3 s after its word, a hard
+  fail, and the click sound is heard on the frame where the click is seen ([video-tutorial.md](video-tutorial.md),
+  STRICT). Explainers: a worst lag of about 0.6 s.
+- Every click lands on the real button (DOM-measured target, `click-check.mjs`), with a click sound. The click sound
+  file stays the one Richard chose; never change, trim or swap it.
+- Voice over music: the voice sits 15 dB or more above the music in every line; master to -14 LUFS. No voice line
+  may end mid word ([video-tutorial.md](video-tutorial.md), Sound).
 - Pace: calm. Gaps of about 0.4 to 0.55 s between lines, about 1 s before a new section, holds of 0.4 to 0.9 s
   after a click so the screen can be read. Richard found the first fast cuts hard to follow.
 
 ## Backgrounds: no grid, no squares (Richard, 2026-10-17)
 
-Richard, pointing at the ThankRedirect explainer: no square shapes or marks in the background. So, in every video
+Richard: no square shapes or marks in the background. So, in every video
 (every scene, light and dark backdrops, intro, outro, thumbnails, ad frames):
 
 - **No grid, no squares, no lines, no dots, no checkerboard, no tile or repeated pattern** behind the UI or the text,
@@ -135,14 +144,14 @@ Richard, pointing at the ThankRedirect explainer: no square shapes or marks in t
 | QA | `QA.md`: every check and its result (privacy, clicks, sync, loudness, glyphs) |
 
 Links for descriptions: docs `https://oxilab.dev/docs/image-hover-effects/`, WordPress.org
-`https://wordpress.org/plugins/image-hover-effects-ultimate/`, demos `https://demos.oxilab.dev/imagehover/demos/`.
+`https://wordpress.org/plugins/image-hover-effects-ultimate/`, demos `https://demos.oxilab.dev/imagehover/demos/` (one
+page per effect type under `https://demos.oxilab.dev/imagehover/elements-extension/<type>/`).
 YouTube settings: category Science & Technology, not made for kids, English captions uploaded from the `.srt`, end
 screen with Subscribe and a related video. Channel: `https://www.youtube.com/@oxilabdev`.
 
 ## YouTube tags (Richard, 2026-10-17)
 
-Richard, on the ThankRedirect explainer: the tags came to 278 characters, too few; they must use the 500 character
-limit. So, for every YouTube upload (tutorial, explainer, Short):
+Richard: tags of 278 characters are too few; they must use the 500 character limit. So, for every YouTube upload (tutorial, explainer, Short):
 
 - **Fill the tags to 480 to 495 characters** of YouTube's 500, counted the way YouTube counts: each tag's length,
   **plus 2 for a tag with a space** (YouTube wraps it in quotes), plus 1 for each comma. Plain "comma space" text
@@ -192,4 +201,5 @@ How to make them:
 Worked example and template: `/Users/richard/Local Sites/oxilab/thankredirect-explainer-video/` (`src/Vertical.tsx`
 LAYOUTS, `scripts/render-all.sh`, `scripts/platforms.sh`, `out/final/upload-pack.md`).
 
-- **No version numbers** (Richard, 2026-10-17): hide every plugin and WordPress version on screen and never say one; see [00-general.md](00-general.md) rule 18.
+- **No version numbers** (Richard, 2026-10-17): hide every plugin and WordPress version on screen and never say one;
+  see [00-general.md](00-general.md) rule 18.

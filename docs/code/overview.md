@@ -37,7 +37,7 @@ widget, a WPBakery element or a classic widget.
 
 ## Boot sequence
 
-1. `index.php`: Composer autoload, Freemius init (`oxilab_iheu_v()`, fires `oxilab_iheu_v_loaded`), Freemius
+1. `index.php`: Composer autoload (then the SDK's `start.php` directly if `fs_dynamic_init()` is still missing, see [security.md](security.md)), Freemius init (`oxilab_iheu_v()`, fires `oxilab_iheu_v_loaded`), Freemius
    `after_uninstall` → `Classes\Data_Cleaner::uninstall`.
 2. `Oxilab_Imagehover::__construct()`: constants, activation hook (`Classes\Installation::plugin_activation_hook()`:
    creates the tables, sets the transient `oxi_image_hover_activation_redirect`), empty deactivation hook, fires

@@ -47,6 +47,7 @@ class PreviewFrame
 		}
 
 		$this->load_layout_data();
+		$this->apply_posted_form();
 
 		// Isolate preview environment
 		add_action('wp_enqueue_scripts', [$this, 'assets_isolation'], 9999);
@@ -137,6 +138,69 @@ class PreviewFrame
 	}
 
 	/**
+	 * Live preview of unsaved changes (9.12.5).
+	 *
+	 * The editor posts its current form as "rawdata" and the frame renders those values instead of the saved
+	 * row, so every setting shows on change without a Save. The values are cleaned exactly like a save
+	 * (ImageApi::sanitize_rawdata(), the Custom CSS check), only the values are taken (the style type, the id and
+	 * the items stay the saved ones), the CSS is built from them, and nothing is stored. The capability and the
+	 * nonce were checked by ImageApi::preview_frame_action() before this class was made.
+	 *
+	 * @return void
+	 */
+	private function apply_posted_form() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in ImageApi::preview_frame_action().
+		if ( ! isset( $_POST['rawdata'] ) || ! is_string( $_POST['rawdata'] ) ) {
+			return;
+		}
+		$api = new \OXI_IMAGE_HOVER_PLUGINS\Classes\ImageApi();
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per value in sanitize_rawdata().
+		$data = json_decode( $api->sanitize_rawdata( wp_unslash( $_POST['rawdata'] ) ), true );
+		if ( ! is_array( $data ) || empty( $data ) ) {
+			return;
+		}
+		if ( $api->custom_css_is_unsafe( isset( $data['image-hover-custom-css'] ) ? $data['image-hover-custom-css'] : null ) ) {
+			unset( $data['image-hover-custom-css'] );
+		}
+		unset( $data['image-hover-template'] );
+		$data['image-hover-style-id'] = $this->layout_id;
+
+		$this->dbdata['rawdata']    = wp_json_encode( $data );
+		$this->dbdata['stylesheet'] = ''; // built from the posted values by the renderer (admin mode)
+
+		// The fonts the posted values use, for the <head> below (the saved font_family column may be behind).
+		$cls = $api->module_class( $this->dbdata['style_name'] );
+		if ( '' !== $cls ) {
+			$admin = new $cls( 'admin' );
+			// The font list first, as template_css_render() does: without it no font control is counted and the
+			// frame falls back to a serif font after the first change.
+			ob_start();
+			$admin->import_font_family();
+			ob_end_clean();
+			$admin->inline_template_css_render( $data );
+			$this->dbdata['font_family'] = wp_json_encode( array_values( is_array( $admin->font ) ? $admin->font : [] ) );
+		}
+	}
+
+	/**
+	 * Google Fonts of the style for the frame (9.12.5: before, the frame looked for a global function that never
+	 * existed, so the preview showed fallback fonts).
+	 *
+	 * @param array $fonts Font names as saved, for example "Open+Sans".
+	 * @return void
+	 */
+	private function enqueue_fonts( $fonts ) {
+		if ( 'no' === get_option( 'oxi_addons_google_font' ) || ! is_array( $fonts ) ) {
+			return;
+		}
+		foreach ( $fonts as $font ) {
+			if ( is_string( $font ) && '' !== $font && 'custom' !== $font ) {
+				wp_enqueue_style( sanitize_key( $font ), 'https://fonts.googleapis.com/css?family=' . rawurlencode( str_replace( '+', ' ', $font ) ), false, OXI_IMAGE_HOVER_PLUGIN_VERSION );
+			}
+		}
+	}
+
+	/**
 	 * Render the preview frame
 	 */
 	private function render()
@@ -223,9 +287,7 @@ class PreviewFrame
 			}
 
 			// Load font families
-			if (! empty($font_family) && function_exists('font_familly_validation')) {
-				font_familly_validation($font_family);
-			}
+			$this->enqueue_fonts( $font_family );
 			?>
 		</head>
 

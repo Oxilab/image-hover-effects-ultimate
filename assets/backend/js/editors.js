@@ -7,6 +7,37 @@ jQuery.noConflict();
     var childid = "";
     var WRAPPER = $('#oxi-addons-preview-data').attr('template-wrapper');
 
+    // Toast (9.12.5): save, rename, rearrange and delete results, errors, and hints for settings that only show
+    // after Save. Markup in Admin_Render::render(), look in editor.css. opts: { key: data attribute with the text,
+    // text: custom text, label: bold start, type: 'ok' | 'error' | 'info' }.
+    var $toast = $('#oxi-iheu-ed-toast').appendTo(document.body);
+    var toastTimer = null;
+    function oxiToast(opts) {
+        if (!$toast.length) {
+            return;
+        }
+        clearTimeout(toastTimer);
+        var $text = $toast.toggleClass('is-error', opts.type === 'error').toggleClass('is-info', opts.type === 'info').find('.oxi-iheu-ed-toast-text');
+        $text.empty();
+        if (opts.label) {
+            $text.append($('<strong>').text(opts.label), document.createTextNode(' '));
+        }
+        $text.append(document.createTextNode(opts.text !== undefined ? opts.text : ($toast.attr('data-' + opts.key) || '')));
+        $toast.prop('hidden', false).removeClass('is-in');
+        $toast[0].offsetWidth; // restart the slide in
+        $toast.addClass('is-in');
+        toastTimer = setTimeout(function () {
+            $toast.removeClass('is-in');
+            toastTimer = setTimeout(function () {
+                $toast.prop('hidden', true);
+            }, 250);
+        }, opts.type === 'error' ? 6000 : 2600);
+    }
+    $toast.on('click', '.oxi-iheu-ed-toast-close', function () {
+        clearTimeout(toastTimer);
+        $toast.removeClass('is-in').prop('hidden', true);
+    });
+
     /**
      * Helper function to inject styles into preview (iframe or fallback)
      * @param {string} cls - CSS selector
@@ -148,16 +179,23 @@ jQuery.noConflict();
         return str;
     }
 
-    async function OxiAddonsTemplateSettings(functionname, rawdata, styleid, childid, callback) {
-        if (functionname === "") {
-            alert('Confirm Function Name');
-            return false;
-        }
+    // Line breaks and double spaces as the plugin stores them (<br>, &nbsp;): the renderer decodes rawdata with
+    // stripslashes() first, which would turn an escaped \r\n into "rn" and break custom CSS.
+    function oxiEncodeRawdata(rawdata) {
         rawdata = rawdata.replace(/  /g, '&nbsp;');
         rawdata = rawdata.replace(/\\r/g, '');
         rawdata = rawdata.replace(/\r/g, '');
         rawdata = rawdata.replace(/\n/g, '<br>');
         rawdata = rawdata.replace(/\\n/g, '<br>');
+        return rawdata;
+    }
+
+    async function OxiAddonsTemplateSettings(functionname, rawdata, styleid, childid, callback) {
+        if (functionname === "") {
+            alert('Confirm Function Name');
+            return false;
+        }
+        rawdata = oxiEncodeRawdata(rawdata);
 
         let result;
         try {
@@ -199,24 +237,35 @@ jQuery.noConflict();
     }
 
 
-    function OxiAddonsPreviewDataLoader() {
-        // Method 1: Try Controller (Preferred)
-        if (window.PreviewController && typeof window.PreviewController.reloadPreview === 'function') {
-            PreviewController.reloadPreview();
-            return;
-        }
-
-        // Method 2: Direct Iframe Access (Fallback if Controller is missing/broken)
-        var $iframe = $('#oxi-preview-iframe');
-        if ($iframe.length) {
-            var src = $iframe.attr('src');
-            var newSrc = '';
-            if (src.indexOf('t=') > -1) {
-                newSrc = src.replace(/t=\d+/, 't=' + Date.now());
-            } else {
-                newSrc = src + (src.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now();
+    // The style form as the server expects it (the colour pickers keep the chosen value in oxilabvalue).
+    function oxiFormRawdata() {
+        $(".oxi-addons-minicolor, .oxi-addons-gradient-color").each(function () {
+            var datavalue = $(this).attr("oxilabvalue");
+            if (typeof datavalue !== typeof undefined && datavalue !== false) {
+                $(this).val(datavalue);
             }
-            $iframe.attr('src', newSrc);
+        });
+        return JSON.stringify($("#oxi-addons-form-submit").serializeJSON({checkboxUncheckedValue: "0"}));
+    }
+
+    function OxiAddonsPreviewDataLoader() {
+        // 9.12.5: the preview frame renders the editor's current form (posted as rawdata, cleaned like a save,
+        // nothing stored), so every setting shows on change without a Save. The form targets the iframe by name.
+        var $iframe = $('#oxi-preview-iframe');
+        if ($iframe.length && $iframe.attr('src')) {
+            var $form = $('#oxi-preview-post-form');
+            if (!$form.length) {
+                $form = $('<form method="post" id="oxi-preview-post-form" target="oxi-preview-iframe" style="display:none"><input type="hidden" name="rawdata"></form>').appendTo('body');
+            }
+            var src = $iframe.attr('src');
+            $form.attr('action', src.indexOf('t=') > -1 ? src.replace(/t=\d+/, 't=' + Date.now()) : src + (src.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now());
+            // Encoded like a save, so multi-line custom CSS keeps working after the preview re-renders.
+            $form.find('[name=rawdata]').val(oxiEncodeRawdata(oxiFormRawdata()));
+            if (window.PreviewController) {
+                PreviewController.isIframeReady = false;
+                PreviewController.clearStyles();
+            }
+            $form[0].submit();
             return;
         }
 
@@ -227,12 +276,7 @@ jQuery.noConflict();
     }
 
     function OxiAddonsModalConfirm(id, data) {
-        if (($("#OXIAADDONSCHANGEDPOPUP").data("bs.modal") || {})._isShown) {
-            setTimeout(function () {
-                $("#OXIAADDONSCHANGEDPOPUP").modal("hide");
-            }, 3000);
-            $(id).html(data);
-        }
+        $(id).html(data);
     }
 
     $("#addonsstylenamechange").on("click", function (e) {
@@ -241,13 +285,8 @@ jQuery.noConflict();
         var functionname = "template_name";
         $(this).html('<span class="dashicons dashicons-admin-generic"></span>');
         OxiAddonsTemplateSettings(functionname, rawdata, styleid, childid, function (callback) {
-            if (callback === "success") {
-                $("#OXIAADDONSCHANGEDPOPUP .icon-box").html('<span class="dashicons dashicons-yes"></span>');
-                $("#OXIAADDONSCHANGEDPOPUP .modal-body.text-center h4").html("Superb!");
-                $("#OXIAADDONSCHANGEDPOPUP .modal-body.text-center p").html("Shortcode name has been saved successfully.");
-                $("#OXIAADDONSCHANGEDPOPUP").modal("show");
-                OxiAddonsModalConfirm("#addonsstylenamechange", "Rename");
-            }
+            OxiAddonsModalConfirm("#addonsstylenamechange", "Rename");
+            oxiToast(callback === "success" ? { key: 'renamed' } : { key: 'error', type: 'error' });
         });
     });
     $("#oxi-addons-modal-rearrange").sortable({
@@ -303,58 +342,37 @@ jQuery.noConflict();
         $(this).val('Savings..');
         var rawdata = $('#oxi-addons-list-rearrange-data').val();
         if (rawdata === '') {
-            alert('Kindly Rearrange, Then  Click to saved');
+            $(this).val('Save');
+            oxiToast({ type: 'error', text: 'Drag the items into the order you want first.' });
             return false;
         }
         var functionname = "elements_template_rearrange_save_data";
         OxiAddonsTemplateSettings(functionname, rawdata, styleid, childid, function (callback) {
 
+            $("#oxi-addons-list-rearrange-submit").val('Save');
             if (callback === "success") {
-                $("#OXIAADDONSCHANGEDPOPUP .icon-box").html('<span class="dashicons dashicons-yes"></span>');
-                $("#OXIAADDONSCHANGEDPOPUP .modal-body.text-center h4").html("Great!");
-                $("#OXIAADDONSCHANGEDPOPUP .modal-body.text-center p").html("Rearrange Flipbox has been saved successfully.");
-                $("#OXIAADDONSCHANGEDPOPUP").modal("show");
-                OxiAddonsModalConfirm("#oxi-addons-list-rearrange-submit", "Save");
-                $("#oxi-addons-list-rearrange-submit").val('Save');
                 $("#oxi-addons-list-rearrange-modal").modal("hide");
+                oxiToast({ key: 'rearranged' });
                 OxiAddonsPreviewDataLoader();
+            } else {
+                oxiToast({ key: 'error', type: 'error' });
             }
         });
     });
     $("#oxi-addons-templates-submit").on("click", function (e) {
         e.preventDefault();
-        $(".oxi-addons-minicolor").each(function (index, value) {
-            var datavalue = $(this).attr("oxilabvalue");
-            if (typeof datavalue !== typeof undefined && datavalue !== false) {
-                $(this).val(datavalue);
-            }
-        });
-        $(".oxi-addons-gradient-color").each(function (index, value) {
-            var datavalue = $(this).attr("oxilabvalue");
-            if (typeof datavalue !== typeof undefined && datavalue !== false) {
-                $(this).val(datavalue);
-            }
-        });
-        var rawdata = JSON.stringify($("#oxi-addons-form-submit").serializeJSON({checkboxUncheckedValue: "0"}));
+        var rawdata = oxiFormRawdata();
         var functionname = "elements_template_style";
         $(this).html('<span class="dashicons dashicons-admin-generic"></span>');
         OxiAddonsTemplateSettings(functionname, rawdata, styleid, childid, function (callback) {
 
+            OxiAddonsModalConfirm("#oxi-addons-templates-submit", "Save");
             if (callback === "success") {
-
-                $("#OXIAADDONSCHANGEDPOPUP .icon-box").html('<span class="dashicons dashicons-yes"></span>');
-                $("#OXIAADDONSCHANGEDPOPUP .modal-body.text-center h4").html("Great!");
-                $("#OXIAADDONSCHANGEDPOPUP .modal-body.text-center p").html("Layouts data has been saved successfully.");
-                $("#OXIAADDONSCHANGEDPOPUP").modal("show");
-                OxiAddonsModalConfirm("#oxi-addons-templates-submit", "Save");
+                oxiToast({ key: 'saved' });
                 OxiAddonsPreviewDataLoader();
             } else {
-                // Not saved (for example Custom CSS was refused): show the reason as text and reset the button.
-                $("#OXIAADDONSCHANGEDPOPUP .icon-box").html('<span class="dashicons dashicons-no"></span>');
-                $("#OXIAADDONSCHANGEDPOPUP .modal-body.text-center h4").text("Not saved");
-                $("#OXIAADDONSCHANGEDPOPUP .modal-body.text-center p").text(typeof callback === "string" && callback !== "" ? callback : "Something went wrong. Kindly try again.");
-                $("#OXIAADDONSCHANGEDPOPUP").modal("show");
-                OxiAddonsModalConfirm("#oxi-addons-templates-submit", "Save");
+                // Not saved (for example Custom CSS was refused): the reason as text.
+                oxiToast({ type: 'error', text: typeof callback === "string" && callback !== "" ? callback : $toast.attr('data-error') });
             }
         });
     });
@@ -366,11 +384,8 @@ jQuery.noConflict();
         $(this).html('<span class="dashicons dashicons-admin-generic"></span>');
         OxiAddonsTemplateSettings(functionname, rawdata, styleid, childid, function (callback) {
             $("#oxi-addons-list-data-modal").modal("hide");
-            $("#OXIAADDONSCHANGEDPOPUP .icon-box").html('<span class="dashicons dashicons-yes"></span>');
-            $("#OXIAADDONSCHANGEDPOPUP .modal-body.text-center h4").html("Great!");
-            $("#OXIAADDONSCHANGEDPOPUP .modal-body.text-center p").html("Data has been saved successfully.");
-            $("#OXIAADDONSCHANGEDPOPUP").modal("show");
             OxiAddonsModalConfirm("#oxi-template-modal-submit", "Submit");
+            oxiToast(callback === "success" ? { key: 'item' } : { key: 'error', type: 'error' });
             OxiAddonsPreviewDataLoader();
         });
     });
@@ -469,7 +484,7 @@ jQuery.noConflict();
                 if (callback === "done") {
                     OxiAddonsPreviewDataLoader();
                 } else {
-                    alert("Data Error");
+                    oxiToast({ key: 'error', type: 'error' });
                 }
             });
         },
@@ -546,11 +561,74 @@ jQuery.noConflict();
             $deleteDialog.find('button').prop('disabled', false);
             if (ok) {
                 closeDeleteDialog();
+                oxiToast({ key: 'deleted' });
             } else {
                 deleteDialogStatus('error');
             }
         });
     });
+
+    // Box shadow groups (9.12.5): the Shadow switch reloads the preview (the saved CSS decides), the inset or
+    // outset choice re-applies the shadow through the group's colour field.
+    $(document.body).on('change', '.shortcode-control-type-switcher input[name$="-shadow"]', function () {
+        if ($('#' + $(this).attr('name').replace(/-shadow$/, '') + '-color').length) {
+            OxiAddonsPreviewDataLoader();
+        }
+    });
+    $(document.body).on('change', '.shortcode-control-type-choose input[name$="-type"]', function () {
+        $('#' + $(this).attr('name').replace(/-type$/, '') + '-color').trigger('change');
+    });
+
+    // Custom CSS (9.12.5): shown in the preview as it is typed, as text in its own style element.
+    $(document.body).on('keyup change', '#image-hover-custom-css', function () {
+        if (!window.PreviewController || !PreviewController.isIframeReady || !PreviewController.iframeDoc) {
+            return;
+        }
+        var doc = PreviewController.iframeDoc;
+        var tag = doc.getElementById('ih-custom-css');
+        if (!tag) {
+            tag = doc.createElement('style');
+            tag.id = 'ih-custom-css';
+            doc.body.appendChild(tag);
+        }
+        tag.textContent = $(this).val();
+    });
+
+    // Settings without a CSS mapping (9.12.5): re-render the preview from the current form, so animation, carousel,
+    // dynamic query and switch settings show at once. Everything that paints the preview itself carries retundata
+    // (or custom for the shadow groups) or already reloads it (control-loader, icon, image).
+    var previewRenderTimer = null;
+    $('#oxi-addons-form-submit').on('change keyup', 'input, select, textarea', function (e) {
+        var $el = $(this);
+        var $ctrl = $el.closest('.shortcode-form-control');
+        var name = $el.attr('name') || '';
+        if (!$ctrl.length || $ctrl.hasClass('shortcode-addons-control-loader') || $ctrl.is('.shortcode-control-type-icon, .shortcode-control-type-image')) {
+            return;
+        }
+        if ($el.is('[type=hidden]') || $el.closest('.shortcode-addons-form-repeater-store').length || name === '' || name === 'image-hover-custom-css') {
+            return;
+        }
+        if (/-choices$/.test(name) || /-shadow$/.test(name) || (/-type$/.test(name) && $ctrl.hasClass('shortcode-control-type-choose') && $('#' + name.replace(/-type$/, '') + '-color').length)) {
+            return;
+        }
+        // A font picked in Typography: its CSS shows at once, but the frame only loads the Google Font on a render.
+        if ($el.hasClass('shortcode-addons-family') && e.type === 'change') {
+            clearTimeout(previewRenderTimer);
+            previewRenderTimer = setTimeout(OxiAddonsPreviewDataLoader, 50);
+            return;
+        }
+        var ret = $el.attr('retundata') || $el.closest('.shortcode-form-choices').attr('retundata') || $el.attr('custom') || '';
+        // An empty selector list ([] or {}) is no mapping either: the background size and attachment selects, for example.
+        if (ret !== '' && ret !== '[]' && ret !== '{}') {
+            return;
+        }
+        if (e.type === 'keyup' && !$el.is('input[type=text], input[type=number], textarea')) {
+            return;
+        }
+        clearTimeout(previewRenderTimer);
+        previewRenderTimer = setTimeout(OxiAddonsPreviewDataLoader, e.type === 'keyup' ? 500 : 50);
+    });
+
 
     $("body").on("click", ".shortcode-addons-template-item-edit", function (e) {
         e.preventDefault();
@@ -718,7 +796,7 @@ jQuery.noConflict();
             theme: 'bootstrap'
         });
     });
-    $(".shortcode-control-type-color input").on("keyup, change", function () {
+    $(".shortcode-control-type-color input").on("keyup change", function () {
         $input = $(this);
         $custom = $input.attr("custom");
         if ($input.attr("retundata") !== '') {
@@ -766,6 +844,9 @@ jQuery.noConflict();
                     $horizontal = $('#' + $id + "-horizontal-size").val();
                     $vertical = $('#' + $id + "-vertical-size").val();
                     $true = (($blur === '0' && $spread === '0' && $horizontal === '0' && $vertical === '0') || !$blur || !$spread || !$horizontal || !$vertical) ? true : false;
+                    if ($('#' + $id + '-shadow').length && !$('#' + $id + '-shadow').is(':checked')) {
+                        $true = true; // the Shadow switch is off (9.12.5)
+                    }
                     if ($true === false) {
                         $VALUE = 'box-shadow: ' + $type + ' ' + $horizontal + 'px ' + $vertical + 'px ' + $blur + 'px ' + $spread + 'px ' + $color + ';';
                     } else {
@@ -901,6 +982,9 @@ jQuery.noConflict();
                                 $horizontal = $('#' + $id + "-horizontal-size").val();
                                 $vertical = $('#' + $id + "-vertical-size").val();
                                 $true = (($blur === '0' && $spread === '0' && $horizontal === '0' && $vertical === '0') || !$blur || !$spread || !$horizontal || !$vertical) ? true : false;
+                                if ($('#' + $id + '-shadow').length && !$('#' + $id + '-shadow').is(':checked')) {
+                                    $true = true; // the Shadow switch is off (9.12.5)
+                                }
                                 if ($true === false) {
                                     $VALUE = 'box-shadow: ' + $type + ' ' + $horizontal + 'px ' + $vertical + 'px ' + $blur + 'px ' + $spread + 'px ' + $color + ';';
                                 } else {
@@ -985,6 +1069,9 @@ jQuery.noConflict();
                     $horizontal = $('#' + $id + "-horizontal-size").val();
                     $vertical = $('#' + $id + "-vertical-size").val();
                     $true = (($blur === '0' && $spread === '0' && $horizontal === '0' && $vertical === '0') || !$blur || !$spread || !$horizontal || !$vertical) ? true : false;
+                    if ($('#' + $id + '-shadow').length && !$('#' + $id + '-shadow').is(':checked')) {
+                        $true = true; // the Shadow switch is off (9.12.5)
+                    }
                     if ($true === false) {
                         $VALUE = 'box-shadow: ' + $type + ' ' + $horizontal + 'px ' + $vertical + 'px ' + $blur + 'px ' + $spread + 'px ' + $color + ';';
                     } else {
@@ -1017,6 +1104,7 @@ jQuery.noConflict();
 
     });
     $(".shortcode-control-type-slider .shortcode-form-units-choices-label").click(function () {
+        $(this).data('oxiUnitRan', Date.now());
         var id = "#" + $(this).attr('for');
         var input = $(this).parent().siblings('.shortcode-form-control-input-wrapper').children('.shortcode-form-slider-input').children('input');
         input.attr('min', $(id).attr('min'));
@@ -1050,17 +1138,32 @@ jQuery.noConflict();
                 decimals: decimals
             })
         });
+        // 9.12.5: the preview follows the unit change (the radio is checked right after this handler).
+        setTimeout(function () {
+            input.trigger('change');
+        }, 0);
+    });
+    // 9.12.5: a unit radio changed without its label (keyboard, or a script): run the label's handler once.
+    $(document.body).on('change', '.shortcode-form-units-choices input[type=radio]', function () {
+        var $label = $('label[for="' + this.id + '"]').first();
+        if ($label.length && Date.now() - ($label.data('oxiUnitRan') || 0) > 150) {
+            $label.triggerHandler('click');
+        }
     });
     $(".shortcode-form-link-dimensions").click(function () {
         $(this).toggleClass("link-dimensions-unlink");
     });
     $(".shortcode-control-type-dimensions .shortcode-form-units-choices-label").click(function () {
+        $(this).data('oxiUnitRan', Date.now());
         var id = "#" + $(this).attr('for');
         var input = $(this).parent().siblings('.shortcode-form-control-input-wrapper').children('.shortcode-form-control-dimensions').children('li').children('input');
         input.attr('min', $(id).attr('min'));
         input.attr('max', $(id).attr('max'));
         input.attr('step', $(id).attr('step'));
-
+        // 9.12.5: the preview follows the unit change (the radio is checked right after this handler).
+        setTimeout(function () {
+            input.first().trigger('change');
+        }, 0);
     });
     $(".shortcode-control-type-dimensions input").on("input keyup change", function () {
         $this = $(this);

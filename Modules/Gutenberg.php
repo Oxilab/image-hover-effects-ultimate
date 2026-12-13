@@ -81,6 +81,12 @@ class Gutenberg {
             if ( ! $obj || empty( $obj->src ) ) {
                 continue;
             }
+            // The style's Google Fonts (queued by Public_Render): linked here, because the block preview
+            // in the editor never prints the queue; before, the preview showed a fallback font.
+            if ( 0 === strpos( $obj->src, 'https://fonts.googleapis.com/' ) ) {
+                $inline_css .= '<link rel="stylesheet" id="' . esc_attr( $handle ) . '-css" href="' . esc_url( $obj->src ) . '" />'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet
+                continue;
+            }
             $src = preg_replace( '/[?#].*$/', '', $obj->src );
             if ( 0 !== strpos( $src, $plugin_url ) ) {
                 continue;

@@ -635,7 +635,7 @@ class Modules extends Admin_Render
 					'h6' => esc_html__('H6', 'image-hover-effects-ultimate'),
 					'div' => esc_html__('DIV', 'image-hover-effects-ultimate'),
 				],
-				'description' => 'Confirm Your Haading Tag.',
+				'description' => 'Confirm Your Heading Tag.',
 			]
 		);
 		$this->add_group_control(

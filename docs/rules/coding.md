@@ -197,6 +197,7 @@ Pick the method that fits, run it **before** and **after** the change, and compa
 | CSS generation | For every style row: `new Modules\<Type>\Admin\EffectsN('admin')` then `template_css_render()` on a copy, and compare the CSS with the stored `stylesheet`. |
 | Old rows | Include rows saved by old versions (escaped JSON, `wp_kses_post` damaged quotes); `decode_rawdata_array()` must still decode them. |
 | Admin screens | Playwright: load the page, check the elements, click the buttons, collect `pageerror` events. |
+| Editor fields and live preview | `security-tests/image-hover-effects-ultimate/field-audit.mjs <cookies.json> <out.json> <type:id> ...`: changes every field of the style form and reports per field whether a rule with the new value reached the iframe (`rule ok`), the preview DOM changed, the preview reloaded, or nothing happened; `editor-live-preview-fixes.mjs` checks the 9.12.5 behaviours on a TEMP copy; `editor-design-check.mjs` screenshots the sidebar tabs and flags controls that overflow; `temp-layout-style.php create <layout json> ...` makes TEMP styles for types the test site lacks (`cleanup` removes them). |
 | Security fix | Run the attack against the old code (put the original file back briefly, then restore and `cmp` it) and the new code; show both results. |
 
 Rules:
@@ -259,7 +260,7 @@ home, Create New, the editor). They share one look:
 ## Release
 
 1. **Never bump the version unless Richard asks** ([00-general.md](00-general.md) rule 6). Released versions have a
-   git tag (`v9.12.1` is the newest on 2026-10-16).
+   git tag (`v9.12.5` is the newest on 2026-12-13).
 2. The version lives in three places: the `Version:` header and `define('OXI_IMAGE_HOVER_PLUGIN_VERSION', ...)` in
    `index.php`, and `Stable tag:` in `readme.txt`.
 3. Changelog lines go in the top section of `readme.txt` (format in [00-general.md](00-general.md) rule 6).
@@ -268,8 +269,9 @@ home, Create New, the editor). They share one look:
    `security-tests/image-hover-effects-ultimate/builder-registration.php` and `render-hash.php`. The widget, the
    WPBakery element (once), the block, the Elementor widget and both shortcodes must register, and every saved style
    must render. A missing integration blocks the release.
-4. Richard commits on `dev` and pushes a tag. `.github/workflows/deploy-org.yml` (10up deploy action, slug
-   `image-hover-effects-ultimate`) then ships to WordPress.org SVN, including the `.wordpress-org/` banners, icons and
+4. Richard commits on `dev`, pushes a tag and publishes a GitHub Release from it. Only the published release (not a
+   pre-release, not the tag push) runs `.github/workflows/deploy-org.yml` (10up deploy action, slug
+   `image-hover-effects-ultimate`), which ships to WordPress.org SVN, including the `.wordpress-org/` banners, icons and
    screenshots. `update-assets.yml` listens to a `trunk` branch this repo doesn't have. Claude never commits, tags or
    pushes unless asked.
 5. What ships is decided by `.gitattributes` `export-ignore`: `docs/`, `CLAUDE.md`, `.wordpress-org/`, `.github/`,

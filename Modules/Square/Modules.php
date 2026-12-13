@@ -619,7 +619,7 @@ class Modules extends Admin_Render
 			'oxi-image-hover-heading-underline',
 			$this->style,
 			[
-				'label' => esc_html__('Haading Underline', 'image-hover-effects-ultimate'),
+				'label' => esc_html__( 'Heading Underline', 'image-hover-effects-ultimate' ),
 				'type' => Controls::CHOOSE,
 				'operator' => Controls::OPERATOR_TEXT,
 				'default' => '',
@@ -818,7 +818,7 @@ class Modules extends Admin_Render
 		$this->start_controls_section(
 			'oxi-image-hover-head-underline',
 			[
-				'label' => esc_html__('Heading Underline', 'image-hover-effects-ultimate'),
+				'label' => esc_html__( 'Heading Underline', 'image-hover-effects-ultimate' ),
 				'showing' => false,
 				'simpleenable' => false,
 				'condition' => [

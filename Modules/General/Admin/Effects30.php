@@ -231,7 +231,7 @@ class Effects30 extends Modules {
         $this->add_control(
             'oxi-image-hover-heading-underline', $this->style,
             [
-				'label' => esc_html__( 'Haading Underline', 'image-hover-effects-ultimate' ),
+				'label' => esc_html__( 'Heading Underline', 'image-hover-effects-ultimate' ),
 				'type' => Controls::CHOOSE,
 				'operator' => Controls::OPERATOR_TEXT,
 				'default' => '',
